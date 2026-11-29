@@ -32,12 +32,27 @@ mapDialog.addEventListener('click', event => {
 });
 mapDialog.addEventListener('close', () => lastMapTrigger?.focus({preventScroll:true}));
 function selectExample() {
-  const slug = location.hash.match(/^#gear-([a-z0-9-]+)$/)?.[1];
+  if (!location.hash.startsWith('#gear-')) return;
+  let slug;
+  try { slug = decodeURIComponent(location.hash.slice(6)); } catch (_) { return; }
   if (!slug) return;
   const index = DATA.heroes.findIndex(h => h.character?.slug === slug);
   if (index < 0) return;
-  if (!opened.has(index)) { opened.add(index); render(); }
+  // A helper link must still reach a hero hidden by a search or profession filter.
+  document.querySelector('#search').value = '';
+  document.querySelector('#owner').selectedIndex = 0;
+  document.querySelector('#profession').selectedIndex = 0;
+  opened.add(index);
+  render();
   requestAnimationFrame(() => matrix.querySelector('[data-hero="'+index+'"]')?.closest('tr').scrollIntoView({block:'start'}));
 }
 selectExample();
 window.addEventListener('hashchange',selectExample);
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('.wc-person-link');
+  if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && link.hash === location.hash) {
+    event.preventDefault();
+    selectExample();
+  }
+});

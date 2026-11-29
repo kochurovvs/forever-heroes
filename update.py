@@ -253,6 +253,31 @@ def render_dashboard(template, data, icons):
     return html
 
 
+def cached_craft_help(cached_data, heroes):
+    """Use only a production snapshot's recommendations for current members."""
+    members = {h['character']['slug'] for h in heroes
+               if h.get('status') == 'ok' and not h.get('stale')
+               and h.get('character') and h['character'].get('slug')}
+    def people_known(people):
+        return bool(people) and all(person.get('key') in members for person in people)
+    result = {
+        'craft': [m for m in cached_data.get('craft', [])
+                  if m['h']['key'] in members and people_known(m['makers'])],
+        'reagentHelp': [], 'utilityHelp': []}
+    # Older caches and standalone prototypes do not establish production recipe
+    # knowledge. Keep their extras out of offline builds as well as live builds.
+    if cached_data.get('craftHelpVersion') != 1:
+        return result
+    result['reagentHelp'] = [m for m in cached_data.get('reagentHelp', [])
+        if m.get('evidence', {}).get('status') == 'verified'
+        and m['target']['h']['key'] in members
+        and people_known(m['makers']) and people_known(m['helpers'])]
+    result['utilityHelp'] = [m for m in cached_data.get('utilityHelp', [])
+        if m.get('evidence', {}).get('status') in ('verified', 'needs-check')
+        and m['h']['key'] in members and people_known(m['makers'])]
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--roster', type=Path, default=ROOT / 'roster.json')
@@ -306,13 +331,14 @@ def main():
     directory = args.output.parent / 'assets' if args.pages else None
     if '__ARMORY_ASSETS__' in template:
         if args.offline:
-            members = {h['character']['slug'] for h in heroes if h.get('character') and h['character'].get('slug')}
-            matches = [m for m in cached_data.get('craft', [])
-                       if m['h']['key'] in members and all(maker['key'] in members for maker in m['makers'])]
+            craft_data = cached_craft_help(cached_data, heroes)
         else:
-            matches = craft.collect(config['region'], heroes)
-        data['craft'] = matches
-        craft_icons = {m['r']['icon'] for m in matches}
+            craft_data = craft.collect_all(config['region'], heroes)
+        data.update(craft_data)
+        data['craftHelpVersion'] = 1
+        craft_icons = {m['r']['icon'] for m in craft_data['craft']}
+        craft_icons.update(row['reagent']['icon'] for row in craft_data['reagentHelp'] if row['reagent'].get('icon'))
+        craft_icons.update(row['r']['icon'] for row in craft_data['utilityHelp'] if row['r'].get('icon'))
         assets = dashboard_assets(heroes, directory, online=not args.offline, craft_icons=craft_icons)
         template = (template.replace('__ARMORY_ASSETS__', json.dumps(assets, separators=(',', ':')).replace('<', '\\u003c'))
                     .replace('__CRAFT_STYLES__', (ROOT/'armory/craft/styles.css').read_text(encoding='utf-8'))

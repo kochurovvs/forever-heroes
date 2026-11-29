@@ -1,0 +1,194 @@
+[
+  {
+    "itemId": 4250,
+    "name": "Hillman's Belt",
+    "profession": "Leatherworking",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/hillmans-belt/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_belt_06.jpg",
+    "reagents": [
+      {
+        "itemId": 2319,
+        "quantity": 8
+      },
+      {
+        "itemId": 3383,
+        "quantity": 1
+      }
+    ],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/leatherworking/hillmans-belt/",
+      "checkedOn": "2026-11-29",
+      "scope": "Reviewed craftable reagent subset; not the complete recipe"
+    }
+  },
+  {
+    "itemId": 4253,
+    "name": "Toughened Leather Gloves",
+    "profession": "Leatherworking",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/toughened-leather-gloves/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_24.jpg",
+    "reagents": [
+      {
+        "itemId": 2319,
+        "quantity": 4
+      },
+      {
+        "itemId": 3389,
+        "quantity": 2
+      }
+    ],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/leatherworking/toughened-leather-gloves/",
+      "checkedOn": "2026-11-29",
+      "scope": "Reviewed craftable reagent subset; not the complete recipe"
+    }
+  },
+  {
+    "itemId": 4369,
+    "name": "Deadly Blunderbuss",
+    "profession": "Engineering",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/engineering/deadly-blunderbuss/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_weapon_rifle_07.jpg",
+    "reagents": [
+      {
+        "itemId": 2319,
+        "quantity": 2
+      }
+    ],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/engineering/deadly-blunderbuss/",
+      "checkedOn": "2026-11-29",
+      "scope": "Reviewed craftable reagent subset; not the complete recipe"
+    }
+  },
+  {
+    "itemId": 2583,
+    "name": "Woolen Boots",
+    "profession": "Tailoring",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/tailoring/woolen-boots/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_boots_09.jpg",
+    "reagents": [
+      {
+        "itemId": 2318,
+        "quantity": 2
+      }
+    ],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/tailoring/woolen-boots/",
+      "checkedOn": "2026-11-29",
+      "scope": "Reviewed craftable reagent subset; not the complete recipe"
+    }
+  },
+  {
+    "itemId": 2578,
+    "name": "Barbaric Linen Vest",
+    "profession": "Tailoring",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/tailoring/barbaric-linen-vest/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_chest_fur.jpg",
+    "reagents": [
+      {
+        "itemId": 2318,
+        "quantity": 1
+      }
+    ],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/tailoring/barbaric-linen-vest/",
+      "checkedOn": "2026-11-29",
+      "scope": "Reviewed craftable reagent subset; not the complete recipe"
+    }
+  },
+  {
+    "itemId": 2569,
+    "name": "Linen Boots",
+    "profession": "Tailoring",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/tailoring/linen-boots/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_boots_09.jpg",
+    "reagents": [
+      {
+        "itemId": 2318,
+        "quantity": 1
+      }
+    ],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/tailoring/linen-boots/",
+      "checkedOn": "2026-11-29",
+      "scope": "Reviewed craftable reagent subset; not the complete recipe"
+    }
+  },
+  {
+    "itemId": 2318,
+    "name": "Light Leather",
+    "profession": "Leatherworking",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/light-leather/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_leatherscrap_03.jpg",
+    "reagents": [],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/leatherworking/light-leather/",
+      "checkedOn": "2026-11-29",
+      "learning": "with-profession",
+      "materialNote": "Можно изготовить из Ruined Leather Scraps: 3 обрывка на 1 кожу. Кожу также можно добывать снятием шкур."
+    }
+  },
+  {
+    "itemId": 2319,
+    "name": "Medium Leather",
+    "profession": "Leatherworking",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/medium-leather/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_leatherscrap_05.jpg",
+    "reagents": [],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/leatherworking/medium-leather/",
+      "checkedOn": "2026-11-29",
+      "learning": "trainer",
+      "materialNote": "Можно изготовить из Light Leather: 4 лёгких кожи на 1 среднюю."
+    }
+  },
+  {
+    "itemId": 3389,
+    "name": "Elixir of Lesser Defense",
+    "profession": "Alchemy",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/elixir-of-lesser-defense/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_64.jpg",
+    "reagents": [],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/alchemy/elixir-of-lesser-defense/",
+      "checkedOn": "2026-11-29",
+      "learning": "trainer",
+      "materialNote": ""
+    }
+  },
+  {
+    "itemId": 3383,
+    "name": "Elixir of Wisdom",
+    "profession": "Alchemy",
+    "outputQuantity": 1,
+    "transferable": true,
+    "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/elixir-of-wisdom/",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_06.jpg",
+    "reagents": [],
+    "source": {
+      "url": "https://theforeverera.com/en/recipes/alchemy/elixir-of-wisdom/",
+      "checkedOn": "2026-11-29",
+      "learning": "trainer",
+      "materialNote": ""
+    }
+  }
+]

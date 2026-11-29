@@ -1,0 +1,20 @@
+[
+  {
+    "recipient": "hehehehe-hahahaha",
+    "targetItemId": 4253,
+    "reagentItemId": 3389,
+    "helper": "lioren-aurelith"
+  },
+  {
+    "recipient": "lioren-aurelith",
+    "targetItemId": 4250,
+    "reagentItemId": 3383,
+    "helper": "lioren-aurelith"
+  },
+  {
+    "recipient": "hehehehe-hahahaha",
+    "targetItemId": 4369,
+    "reagentItemId": 2319,
+    "helper": "dargor-springhill"
+  }
+]

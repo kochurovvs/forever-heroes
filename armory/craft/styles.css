@@ -93,3 +93,72 @@
   .paper-weapons .wc-slot-pair:has(> .wc-candidate) > .paper-slot {padding-inline:0}
   .paper-weapons .wc-candidate {grid-row:1}
 }
+
+/* Materials are a separate kind of help; their verdict belongs to the final item. */
+.wc-list-heading {margin:16px 0 8px;color:#aeb9ba;font:600 .72rem/1.4 system-ui,sans-serif;letter-spacing:.04em}
+.wc-extra .wc-materials {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.wc-extra .wc-material {margin:0;padding:13px;background:#191f20;border:1px solid #3c5153;border-radius:6px;gap:10px;min-width:0}
+.wc-extra .wc-material-demo {background:#242019;border-color:#63523a}
+.wc-material-icon {flex:none;display:block;padding-top:2px}
+.wc-extra .wc-material-icon img {width:34px;height:34px;border:1px solid #667b79;border-radius:4px}
+.wc-material-title {font:600 .88rem/1.5 system-ui,sans-serif;color:#e4e7df;overflow-wrap:anywhere}
+.wc-material .wc-item-name {color:#dbe8df}
+.wc-quantity {font-variant-numeric:tabular-nums;color:#e6e2ce;white-space:nowrap}
+.wc-material-tag {display:inline-block;padding:1px 5px;border-radius:3px;border:1px solid #48666a;color:#a9c5c8;font:550 .62rem/1.4 system-ui,sans-serif;vertical-align:.1em}
+.wc-extra li .wc-material-person {margin:5px 0 7px;font-size:.79rem;color:#bdbcb0}
+.wc-extra .wc-person-link {color:#e1cda4;text-decoration-thickness:1px;font-weight:550}
+.wc-or {color:#aaa897;font-weight:400}
+.wc-target-item {display:flex;align-items:center;gap:8px;border-top:1px solid #40504b;padding-top:8px;margin-top:6px}
+.wc-material-demo .wc-target-item {border-top-color:#504635}
+.wc-extra .wc-target-item img {width:25px;height:25px;border:1px solid #646050}
+.wc-target-item > div {min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.wc-extra .wc-target-item a {color:#d6cdac;font-weight:550;font-size:.79rem}
+.wc-material-caption {display:block;color:#aeb6ac;font-size:.72rem;margin-bottom:2px}
+.wc-extra li .wc-material-quantity {color:#d3d4c0;font-size:.73rem;margin:8px 0 0}
+.wc-extra .wc-material-note {font:400 .72rem/1.5 system-ui,sans-serif;color:#aeb4a8;margin:4px 0 0;overflow-wrap:anywhere}
+.wc-material-proof {color:#a8cbbb;font:500 .71rem/1.4 system-ui,sans-serif;margin-top:9px}
+.wc-material-demo .wc-material-proof {color:#dcc398}
+.wc-proof-mark {display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid currentColor;border-radius:50%;font-size:10px;margin-right:3px}
+.wc-proof-profession {color:#aab7ac;font-weight:400}
+.wc-material-demo .wc-proof-profession {color:#bbad97}
+.wc-extra .wc-material-reason {margin-top:7px}
+.wc-extra .wc-material-reason > summary {color:#aab7b4;font:400 .7rem/1.4 system-ui,sans-serif;padding:3px 0;letter-spacing:0}
+.wc-extra .wc-material-reason p {font-size:.72rem;color:#b7bcaf;margin:5px 0}
+.wc-request-panel {border-top:1px solid #454e3f!important;padding-top:4px!important}
+.wc-panel-with-materials {scroll-margin-top:12px}
+.wc-panel-with-materials > .wc-extra {scroll-margin-top:88px}
+@media(max-width:800px){.wc-extra .wc-materials{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){
+  .wc-extra .wc-material{padding:10px;gap:8px}
+  .wc-extra .wc-material-icon img{width:29px;height:29px}
+  .wc-material-title{font-size:.82rem}
+  .wc-material-tag{margin-top:3px}
+  .wc-target-item{align-items:flex-start}
+  .wc-extra summary{overflow-wrap:anywhere}
+}
+
+/* Optional craft-help preview: one reagent with its distinct useful outputs. */
+.wc-material .wc-material-uses {margin:7px 0;border-block:1px solid #3c4b46;padding-block:3px}
+.wc-material-demo .wc-material-uses {border-color:#514634}
+.wc-material-use {display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0}
+.wc-extra .wc-material-use img {width:25px;height:25px;border:1px solid #646050;border-radius:3px}
+.wc-material-use > div {min-width:0;line-height:1.4}
+.wc-extra .wc-material-use .wc-item-name {font-size:.76rem;font-weight:500;color:#d6cdac;overflow-wrap:anywhere}
+.wc-use-quantity {font:500 .71rem/1.4 system-ui,sans-serif;color:#dedbc2;white-space:nowrap}
+.wc-use-demo {display:block;font-size:.65rem;color:#d5b27e}
+.wc-extra li p.wc-material-caption {font-size:.72rem;color:#aeb6ac;margin:7px 0 0}
+.wc-utility-benefit {font:600 1.05rem/1.45 system-ui,sans-serif;color:#b9d3b1;margin:8px 0}
+.wc-utility-benefit > span {color:#8d9a89;font-weight:400}
+.wc-utility-targets {border-top:1px solid #3c4b46;padding-top:6px;margin-top:8px;font:400 .73rem/1.5 system-ui,sans-serif;color:#d6d5c4;overflow-wrap:anywhere}
+.wc-utility-targets > div {padding:2px 0}
+.wc-utility-targets span {color:#a5b2a6;margin-right:5px}
+.wc-proof-check {color:#dfc696}
+.wc-extra .wc-utility-offer-list {margin:14px 0;border-block:1px solid #434a40;padding:3px 0}
+.wc-extra .wc-utility-offer-list > summary {font:600 .76rem/1.5 system-ui,sans-serif;color:#b7c3ab;padding:7px 0}
+.wc-extra .wc-utility-offer-list > summary span {color:#9fa997;font-weight:400}
+.wc-panel-with-materials > .wc-extra + .wc-extra {border-top:1px solid #474d3f;padding-top:6px}
+@media(max-width:520px){
+  .wc-material-use {grid-template-columns:23px minmax(0,1fr) auto;gap:6px}
+  .wc-extra .wc-material-use img {width:23px;height:23px}
+  .wc-utility-benefit {font-size:.95rem}
+}

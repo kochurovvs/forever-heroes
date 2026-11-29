@@ -1,4 +1,4 @@
-function createGuildCraft(matches,armoryAssets,html) {
+function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[]) {
   const slots = {head:'Head',neck:'Neck',shoulder:'Shoulders',back:'Back',chest:'Chest',wrist:'Wrist',hand:'Hands',waist:'Waist',leg:'Legs',foot:'Feet',weapon:'Main Hand',offhand:'Off Hand',ranged:'Ranged'};
   const chances = new Set(['Hit','Critical Strike','Parry']);
   const decimal=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
@@ -19,6 +19,42 @@ function createGuildCraft(matches,armoryAssets,html) {
   }
   for (const orders of offered.values())
     orders.sort((a,b)=>a.h.name.localeCompare(b.h.name)||a.r.slot.localeCompare(b.r.slot));
+  const materialsOffered=new Map(), utilitiesReceived=new Map(), utilitiesOffered=new Map();
+  let showUnverified=true;
+  for (const help of reagentHelp) {
+    for (const helper of help.helpers || []) {
+      if (!materialsOffered.has(helper.key)) materialsOffered.set(helper.key,[]);
+      materialsOffered.get(helper.key).push(help);
+    }
+  }
+  for (const help of utilityHelp) {
+    if (!utilitiesReceived.has(help.h.key)) utilitiesReceived.set(help.h.key,[]);
+    utilitiesReceived.get(help.h.key).push(help);
+    for (const maker of help.makers || []) {
+      if (!utilitiesOffered.has(maker.key)) utilitiesOffered.set(maker.key,[]);
+      utilitiesOffered.get(maker.key).push(help);
+    }
+  }
+  const isDemo=help=>help.evidence?.status==='demo';
+  const visibleMaterials=items=>(items||[]).filter(help=>showUnverified || !isDemo(help));
+  // Group after filtering. One output appears once per helper, regardless of
+  // the number of final recipients, alternative makers, or recommendation rows.
+  function materialGroups(key) {
+    const groups=new Map();
+    for (const help of visibleMaterials(materialsOffered.get(key))) {
+      const id=help.reagent.itemId;
+      if (!groups.has(id)) groups.set(id,{reagent:help.reagent,uses:new Map(),evidence:help.evidence,demo:true});
+      const group=groups.get(id), itemId=help.target.r.id;
+      if (!group.uses.has(itemId)) group.uses.set(itemId,{item:help.target.r,quantities:new Set(),demo:true});
+      const use=group.uses.get(itemId);
+      use.quantities.add(help.reagent.quantity);
+      use.demo=use.demo && isDemo(help);
+      group.demo=group.demo && isDemo(help);
+      if (!isDemo(help)) group.evidence=help.evidence;
+    }
+    return [...groups.values()].map(group=>({...group,uses:[...group.uses.values()].sort((a,b)=>a.item.name.localeCompare(b.item.name))}))
+      .sort((a,b)=>Number(a.demo)-Number(b.demo)||a.reagent.name.localeCompare(b.reagent.name));
+  }
   const verdictLabels={
     'Уверенная замена':{text:'Явно лучше',icon:'up',why:'Расчёт показывает преимущество перед надетой вещью.'},
     'Для ближних ударов':{text:'Ближний бой',icon:'sword',why:'Замена даёт преимущество при ударах в ближнем бою.'},
@@ -109,13 +145,81 @@ function createGuildCraft(matches,armoryAssets,html) {
     return '<div class="wc-slot-pair">'+equipped+button+'</div>';
   }
   function renderPanel(entry) {
-    const orders=offered.get(entry.character?.slug);
-    if (!orders?.length) return '';
+    const key=entry.character?.slug;
+    const orders=offered.get(key)||[];
+    const materials=materialGroups(key);
+    const useful=visibleMaterials(utilitiesOffered.get(key));
+    const incoming=visibleMaterials(utilitiesReceived.get(key));
+    if (!orders.length && !materials.length && !useful.length && !incoming.length) return '';
     const label=html('Кому может помочь '+entry.name);
     const items=orders.map(m=>'<li>'+icon(m.r.icon)+'<div class="wc-order">'+itemTitle(m,true)+'<p>'+html(m.h.name+' · '+slots[m.r.slot]+' · '+(m.old?'вместо '+m.old.name:'пустой слот'))+'</p>'+
       '<div class="wc-effects">'+detailsMarkup(m,false)+'</div></div></li>').join('');
-    return '<section class="wc-panel" aria-label="'+label+'"><details class="wc-extra"><summary>'+label+' <span>· '+orders.length+
+    // With no optional evidence, preserve the original equipment-only markup.
+    if (!materials.length && !useful.length && !incoming.length) return '<section class="wc-panel" aria-label="'+label+'"><details class="wc-extra"><summary>'+label+' <span>· '+orders.length+
       '</span></summary><ul>'+items+'</ul></details></section>';
+    const sections=[];
+    if (incoming.length) {
+      sections.push('<details class="wc-extra" data-utility-received><summary>Полезные улучшения для '+html(entry.name)+' <span>· '+incoming.length+'</span></summary>'+
+        '<ul class="wc-materials">'+incoming.map(help=>utilityMarkup(help,'receive')).join('')+'</ul></details>');
+    }
+    if (materials.length || useful.length || orders.length) {
+      const count=[materials.length?'реагенты: '+materials.length:'',useful.length?'полезные предметы: '+useful.length:'',orders.length?'экипировка: '+orders.length:''].filter(Boolean).join(' · ');
+      sections.push('<details class="wc-extra" data-reagent-offers><summary>'+label+' <span>· '+html(count)+'</span></summary>'+
+        (materials.length?'<h3 class="wc-list-heading">Помочь изготовлением реагента</h3><ul class="wc-materials">'+materials.map(materialMarkup).join('')+'</ul>':'')+
+        (useful.length?'<details class="wc-utility-offer-list"><summary>Полезные предметы <span>· '+useful.length+'</span></summary><ul class="wc-materials">'+useful.map(help=>utilityMarkup(help,'offer')).join('')+'</ul></details>':'')+
+        (orders.length?'<h3 class="wc-list-heading">Готовая экипировка</h3><ul>'+items+'</ul>':'')+'</details>');
+    }
+    return '<section class="wc-panel wc-panel-with-materials" aria-label="'+label+'">'+sections.join('')+'</section>';
   }
-  return {best,renderPanel,renderSlotPair,renderColorKey};
+  const professionNames={Alchemy:'Алхимия',Leatherworking:'Кожевничество',Tailoring:'Портняжное дело',Mining:'Горное дело',Engineering:'Инженерное дело',Blacksmithing:'Кузнечное дело',Enchanting:'Наложение чар',Cooking:'Кулинария'};
+  const utilitySlots={chest:'Грудь',leg:'Ноги',hand:'Перчатки',foot:'Обувь'};
+  function personLink(person) {
+    return '<a class="wc-person-link" href="#gear-'+encodeURIComponent(person.key)+'">'+html(person.name)+'</a>';
+  }
+  function alternatives(people) {return people.map(personLink).join(' <span class="wc-or">или</span> ');}
+  function recipeLink(recipe) {
+    return '<a class="wc-item-name" href="'+html(recipe.recipeUrl)+'" target="_blank" rel="noopener noreferrer">'+html(recipe.name)+'</a>';
+  }
+  function materialMarkup(group) {
+    const r=group.reagent, demo=group.demo;
+    const basis=demo?'Пример · рецепт не проверен':group.evidence?.basis==='profession-auto'?'Базовое умение профессии':'Рецепт подтверждён';
+    const uses=group.uses.map(use=>'<div class="wc-material-use" role="listitem">'+icon(use.item.icon)+
+      '<div>'+recipeLink(use.item)+(use.demo?'<span class="wc-use-demo">Тестовый пример</span>':'')+'</div>'+
+      '<span class="wc-use-quantity">'+html([...use.quantities].sort((a,b)=>a-b).join(' или '))+' шт.</span></div>').join('');
+    return '<li class="wc-material'+(demo?' wc-material-demo':'')+'" data-reagent-item="'+r.itemId+'" data-reagent-evidence="'+(demo?'demo':'verified')+'">'+
+      '<span class="wc-material-icon">'+icon(r.icon)+'</span><div class="wc-order">'+
+      '<div class="wc-material-title">'+recipeLink(r)+' <span class="wc-material-tag">Реагент</span></div>'+
+      '<p class="wc-material-caption">Пригодится для изготовления</p><div class="wc-material-uses" role="list">'+uses+'</div>'+
+      '<p class="wc-material-note">Количество на одну вещь.</p>'+
+      '<div class="wc-material-proof"><span class="wc-proof-mark" aria-hidden="true">'+(demo?'?':'✓')+'</span> '+html(basis)+' <span class="wc-proof-profession">· '+html(professionNames[r.profession]||r.profession)+'</span></div>'+
+      (demo?'<p class="wc-material-note">Доступность рецепта у этого героя задана для примера.</p>':'')+
+      '<details class="wc-material-reason"><summary>Когда эта помощь нужна</summary><p>Эти вещи уже есть в рекомендациях. Их мастер не владеет профессией для изготовления этого реагента.</p>'+
+      (group.evidence?.materialNote?'<p>'+html(group.evidence.materialNote)+'</p>':'')+
+      '<p>Запасы неизвестны. Перечень показывает, где пригодится реагент, а не общий заказ.</p></details>'+
+      '</div></li>';
+  }
+  function utilityMarkup(help,mode) {
+    const r=help.r, demo=isDemo(help), check=help.evidence?.status==='needs-check';
+    const bag=help.type==='bag';
+    const people=mode==='offer'?'Для '+personLink(help.h):'Изготовит '+alternatives(help.makers);
+    let benefit='',body='';
+    if (bag) {
+      const capacities=[...new Set(help.replacements.map(replacement=>replacement.old.capacity))].sort((a,b)=>a-b);
+      benefit='<div class="wc-utility-benefit">'+html(capacities.join(' / '))+' <span aria-hidden="true">→</span> '+r.capacity+' слотов</div>';
+      body='<p class="wc-material-quantity">Заменить сумок: '+help.maxUsefulQuantity+' · <strong>+'+help.totalCapacityGain+' места всего</strong></p>'+
+        '<p class="wc-material-note">Сумки такого же размера или больше не требуют замены.</p>';
+    } else {
+      benefit='<div class="wc-utility-benefit">'+Object.entries(help.perItemEffects).map(([stat,value])=>signed(value)+' '+html(stat)).join(' <span>·</span> ')+'</div>';
+      body='<div class="wc-utility-targets" role="list">'+help.targets.map(target=>'<div role="listitem"><span>'+html(utilitySlots[target.slot]||target.slot)+'</span> '+html(target.item.name)+'</div>').join('')+'</div>'+
+        '<p class="wc-material-note">По одной накладке на вещь · максимум '+help.maxUsefulQuantity+'.</p>';
+    }
+    const evidence=demo?'<div class="wc-material-proof">Тестовый пример</div><p class="wc-material-note">Размеры сумок и изученный рецепт заданы для демонстрации.</p>':
+      check?'<div class="wc-material-proof wc-proof-check">Проверить улучшение на вещи</div><p class="wc-material-note">В снимке постоянное улучшение не указано. Применять, только если его действительно нет.</p>':
+      '<div class="wc-material-proof">'+(bag?'Рецепт и размер текущих сумок подтверждены':'Рецепт и свободное улучшение подтверждены')+'</div>';
+    return '<li class="wc-material wc-utility'+(demo?' wc-material-demo':'')+'" data-utility-id="'+html(help.id)+'" data-utility-type="'+html(help.type)+'" data-utility-evidence="'+html(help.evidence.status)+'">'+
+      '<span class="wc-material-icon">'+icon(r.icon)+'</span><div class="wc-order"><div class="wc-material-title">'+recipeLink(r)+' <span class="wc-material-tag">'+(bag?'Сумка':'Накладка')+'</span></div>'+
+      '<p class="wc-material-person">'+people+'</p>'+benefit+body+evidence+'</div></li>';
+  }
+  function setShowUnverified(show) {showUnverified=Boolean(show);}
+  return {best,renderPanel,renderSlotPair,renderColorKey,setShowUnverified};
 }

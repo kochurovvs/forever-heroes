@@ -933,7 +933,7 @@ function itemTooltip(item) {
   return lines.length ? lines.join('\n') : 'В оружейной нет характеристик для этого предмета.';
 }
 __CRAFT_VIEW__
-const guildCraft=createGuildCraft(DATA.craft || [],armoryAssets,esc);
+const guildCraft=createGuildCraft(DATA.craft || [],armoryAssets,esc,DATA.reagentHelp || [],DATA.utilityHelp || []);
 __EQUIPMENT_VIEW__
 function updateButton(){$('#expand').textContent=visible.length&&visible.every(i=>opened.has(i))?'Свернуть все':'Раскрыть все'}
 const sortValues = {
