@@ -1,5 +1,6 @@
 import json
 from contextlib import contextmanager
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -21,27 +22,76 @@ def empty_bundle():
 
 
 @contextmanager
-def small_catalog():
+def small_catalog(senior_kits=False):
     """Isolate collector tests from catalog growth and JavaScript implementation."""
     with TemporaryDirectory() as directory:
         root = Path(directory)
         (root / 'recipes.json').write_text(json.dumps([{'id': 2570, 'profession': 'Tailoring'}]))
-        (root / 'help-recipes.json').write_text(json.dumps({
+        help_catalog = {
             'reagents': [{'itemId': 3383, 'profession': 'Alchemy'},
                          {'itemId': 2318, 'profession': 'Leatherworking',
                           'source': {'learning': 'with-profession'}}],
             'armorKits': [{'itemId': 2304, 'profession': 'Leatherworking',
                           'source': {'learning': 'with-profession'}}],
             'bags': [{'itemId': 4245, 'profession': 'Tailoring'}]
-        }))
+        }
+        if senior_kits:
+            help_catalog['armorKits'].extend([
+                {'itemId': 2313, 'profession': 'Leatherworking', 'requiredLevel': 0, 'requiredItemLevel': 0},
+                {'itemId': 4265, 'profession': 'Leatherworking', 'requiredLevel': 20, 'requiredItemLevel': 15}
+            ])
+        (root / 'help-recipes.json').write_text(json.dumps(help_catalog))
         (root / 'recipe-outputs.json').write_text(json.dumps({
-            '11': 3383, '12': 2304, '13': 4245, '14': 2570, '15': 2318, '16': 999999
+            '11': 3383, '12': 2304, '13': 4245, '14': 2570, '15': 2318, '16': 999999,
+            '17': 2313, '18': 4265
         }))
         with patch.object(craft, 'ROOT', root):
             yield
 
 
 class GuildCraftTests(TestCase):
+    def _collect_with_item_levels(self, heroes, learned_ids, item_response, captured=None):
+        captured = {} if captured is None else captured
+        captured['item_requests'] = []
+
+        def api(request):
+            api_path = urlparse(request.full_url).path
+            if api_path.endswith('/professions'):
+                self.assertIn('/maker/', api_path)
+                return {'primaries': [{'profession': {'name': 'Leatherworking'},
+                                      'tiers': [{'skill_points': 300,
+                                                 'known_recipes': [{'id': rid} for rid in learned_ids]}]}]}
+            self.assertTrue(api_path.startswith('/data/wow/item/'))
+            self.assertEqual(request.get_header('Authorization'), 'Bearer test')
+            self.assertIn('namespace=static-forever-eu', request.full_url)
+            captured['item_requests'].append(api_path)
+            if isinstance(item_response, Exception):
+                raise item_response
+            return item_response
+
+        def build(command, **kwargs):
+            captured['build'] = json.loads(kwargs['input'])
+            return SimpleNamespace(stdout=json.dumps(empty_bundle()))
+
+        with small_catalog(senior_kits=True), patch.object(craft, 'access_token', return_value='test'), \
+                patch.object(craft, 'request_json', side_effect=api), \
+                patch.object(craft.subprocess, 'run', side_effect=build):
+            craft.collect_all('eu', heroes)
+        return captured
+
+    @staticmethod
+    def _item_level_heroes():
+        maker = crafter('maker', 'Leatherworking')
+        recipient = crafter('recipient', 'Herbalism')
+        recipient['character']['gear'] = {
+            'chest': {'id': 90001, 'name': 'Armor', 'requirements': {'level': {'value': 99}}},
+            'leg': {'id': 90001, 'name': 'The same item ID'},
+            'hand': {'id': 90002, 'name': 'Known level', 'item_level': 10},
+            'foot': {'id': 90003, 'name': 'Legacy known level', 'level': {'value': 12}},
+            'head': {'id': 90004, 'name': 'Not a kit slot'}
+        }
+        return [maker, recipient]
+
     def test_recipe_id_is_resolved_to_output_for_the_current_maker_only(self):
         def hero(slug, maker=False):
             skills = [{'name': 'Tailoring'}] if maker else []
@@ -194,3 +244,54 @@ class GuildCraftTests(TestCase):
         with patch.object(craft, 'collect_all', return_value=bundle) as collect_all:
             self.assertIs(craft.collect('eu', []), bundle['craft'])
             collect_all.assert_called_once_with('eu', [])
+
+    def test_item_api_level_is_deduplicated_and_enriches_only_the_builder_copy(self):
+        heroes = self._item_level_heroes()
+        second = deepcopy(heroes[1])
+        second.update(owner='another', name='another')
+        second['character']['slug'] = 'another'
+        heroes.append(second)
+        original = deepcopy(heroes)
+        captured = self._collect_with_item_levels(heroes, [18], {'level': 18, 'requirements': {'level': 99}})
+        self.assertEqual(captured['item_requests'], ['/data/wow/item/90001'])
+        for hero in captured['build']['heroes'][1:]:
+            self.assertEqual(hero['character']['gear']['chest']['item_level'], 18)
+            self.assertEqual(hero['character']['gear']['leg']['item_level'], 18)
+            self.assertEqual(hero['character']['gear']['chest']['item_level_source'], 'static-item-api')
+            self.assertEqual(hero['character']['gear']['hand']['item_level'], 10)
+            self.assertEqual(hero['character']['gear']['foot']['level']['value'], 12)
+            self.assertNotIn('item_level', hero['character']['gear']['head'])
+        self.assertEqual(heroes, original)
+
+    def test_item_levels_are_not_fetched_without_a_learned_usable_kit_from_another_owner(self):
+        for case in ('only-medium', 'unlearned', 'same-owner', 'below-character-level'):
+            with self.subTest(case=case):
+                heroes = self._item_level_heroes()
+                learned = [18]
+                if case == 'only-medium':
+                    learned = [17]
+                elif case == 'unlearned':
+                    learned = []
+                elif case == 'same-owner':
+                    heroes[1]['owner'] = heroes[0]['owner']
+                else:
+                    heroes[1]['character']['level'] = 19
+                captured = self._collect_with_item_levels(heroes, learned, {'level': 18})
+                self.assertEqual(captured['item_requests'], [])
+                self.assertEqual(captured['build']['heroes'], heroes)
+
+    def test_missing_or_malformed_item_levels_never_fall_back_to_required_character_level(self):
+        for response in (craft.JournalNotFound('HTTP 404'), {}, {'requirements': {'level': 99}},
+                         {'level': '18'}, {'level': True}, {'level': 0}, {'level': 18.5}):
+            with self.subTest(response=response):
+                heroes = self._item_level_heroes()
+                captured = self._collect_with_item_levels(heroes, [18], response)
+                self.assertEqual(captured['item_requests'], ['/data/wow/item/90001'])
+                self.assertEqual(captured['build']['heroes'], heroes)
+                self.assertNotIn('item_level', captured['build']['heroes'][1]['character']['gear']['chest'])
+
+    def test_non_404_item_metadata_error_stops_before_node_build(self):
+        captured = {}
+        with self.assertRaisesRegex(RuntimeError, 'HTTP 503'):
+            self._collect_with_item_levels(self._item_level_heroes(), [18], RuntimeError('HTTP 503'), captured)
+        self.assertNotIn('build', captured)

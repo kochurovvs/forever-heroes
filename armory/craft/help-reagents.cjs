@@ -9,7 +9,7 @@
  * collect.py shape { characterSlug: { profession: [outputItemId] } }. Its caller
  * must supply verified knowledge; profession levels never imply a known recipe.
  *
- * `matches` are the existing, already selected gear recommendations. Each result
+ * `matches` are the existing, already selected gear or utility recommendations. Each result
  * concerns ONE requested final item. Makers and helpers are alternatives, not
  * additional orders. For a recipe yielding multiple final items, one complete
  * craft is still necessary; target.outputQuantity exposes that surplus.

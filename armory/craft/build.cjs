@@ -17,18 +17,24 @@ function buildCraftHelp({heroes = [], known = {}, bagState = {}} = {}) {
     old: m.old ? {name:m.old.name, setBonus:m.old.setBonus} : null,
     kind:m.kind, label:m.label, why:m.why, changes:m.changes, effects:m.effects, note:m.note
   }));
-  // Knowledge comes from the current character recipe books. This production
-  // entry point never imports preview fixtures or infers training from skill.
-  const reagentHelp = recommendReagents({heroes, matches:craft, recipes:helpCatalog.reagents, known});
-  for (const help of reagentHelp) {
-    help.evidence.materialNote = help.evidence.source?.materialNote || '';
-  }
   const armorKits = recommendArmorKits({heroes, recipes:helpCatalog.armorKits, known});
   // The current public profile provides no bag inventory. An absent bagState
   // deliberately produces no bag recommendations, even with a known recipe.
   const bags = recommendBags({heroes, bagState, recipes:helpCatalog.bags, known})
     .map(help => ({...help,type:'bag'}));
-  return {craft, reagentHelp, utilityHelp:[...armorKits,...bags]};
+  const utilityHelp = [...armorKits,...bags];
+  // Selected utility recipes can also need another profession's materials.
+  // Quantities stay per finished item, regardless of how many slots could use it.
+  const utilityMatches = utilityHelp.map(help => ({h:help.h,
+    r:{id:help.r.itemId,name:help.r.name,recipeUrl:help.r.recipeUrl,icon:help.r.icon},
+    makers:help.makers}));
+  // Knowledge comes from the current character recipe books. This production
+  // entry point never imports preview fixtures or infers training from skill.
+  const reagentHelp = recommendReagents({heroes, matches:[...craft,...utilityMatches], recipes:helpCatalog.reagents, known});
+  for (const help of reagentHelp) {
+    help.evidence.materialNote = help.evidence.source?.materialNote || '';
+  }
+  return {craft, reagentHelp, utilityHelp};
 }
 
 if (require.main === module) {

@@ -61,3 +61,20 @@ test('the reviewed shoulders dependency is direct, and conflicting Green Silk Pa
   assert.ok(!catalog.bags.some(recipe => recipe.itemId === 5764));
   assert.doesNotMatch(JSON.stringify(catalog), /illustrative|demo|fixture|assumed/i);
 });
+
+test('a catalogued senior kit requires both the character and equipped item to meet their own levels', () => {
+  const maker=hero('leatherworker','one',['Leatherworking']);
+  const recipient=hero('mage','two',[],{chest:{id:100,name:'Robe',enchantments:[]}});
+  recipient.character.class={name:'Mage'};
+  recipient.character.specs=[{name:'Fire',spentPoints:20}];
+  const input={heroes:[maker,recipient],recipes:catalog.armorKits,
+    known:{leatherworker:{Leatherworking:[252452]}}};
+  recipient.character.level=29;
+  recipient.character.gear.chest.item_level=30;
+  assert.deepEqual(kits(input),[],'a sufficiently high item level cannot replace the character requirement');
+  recipient.character.level=30;
+  recipient.character.gear.chest.item_level=14;
+  assert.deepEqual(kits(input),[],'a sufficiently high character level cannot replace the item requirement');
+  recipient.character.gear.chest.item_level=15;
+  assert.equal(kits(input)[0].r.itemId,252452);
+});

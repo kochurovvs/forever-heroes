@@ -152,6 +152,19 @@
 .wc-utility-targets {border-top:1px solid #3c4b46;padding-top:6px;margin-top:8px;font:400 .73rem/1.5 system-ui,sans-serif;color:#d6d5c4;overflow-wrap:anywhere}
 .wc-utility-targets > div {padding:2px 0}
 .wc-utility-targets span {color:#a5b2a6;margin-right:5px}
+.wc-extra .wc-kit-selection {margin-top:9px;padding:7px 9px;border-left:2px solid #72866c;background:#ffffff04}
+.wc-extra .wc-kit-selection p {margin:0;font:400 .72rem/1.5 system-ui,sans-serif;color:#b9c3b3;overflow-wrap:anywhere}
+.wc-extra .wc-kit-selection p + p {margin-top:3px}
+.wc-extra .wc-utility-targets > div {padding:6px 0}
+.wc-extra .wc-utility-targets > div + div {border-top:1px solid #ffffff09}
+.wc-extra .wc-utility-targets p {margin:2px 0;font:400 .7rem/1.45 system-ui,sans-serif;color:#b5bbaf}
+.wc-extra .wc-utility-targets .wc-kit-previous {margin-top:4px}
+.wc-utility-targets .wc-kit-delta {display:inline-block;margin:0;color:#c8cbbb}
+.wc-utility-targets .wc-number {margin:0}
+.wc-utility-targets .wc-up {color:#a9cca3}
+.wc-utility-targets .wc-down {color:#daa3a0}
+.wc-extra .wc-utility-targets .wc-kit-status {color:#a2b39e;font-size:.68rem}
+.wc-extra .wc-utility-targets .wc-proof-check {color:#dfc696}
 .wc-proof-check {color:#dfc696}
 .wc-extra .wc-utility-offer-list {margin:14px 0;border-block:1px solid #434a40;padding:3px 0}
 .wc-extra .wc-utility-offer-list > summary {font:600 .76rem/1.5 system-ui,sans-serif;color:#b7c3ab;padding:7px 0}

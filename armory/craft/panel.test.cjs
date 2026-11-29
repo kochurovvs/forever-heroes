@@ -97,6 +97,43 @@ test('adding reagent and utility sections retains the existing equipment recomme
   assert.match(markup, /Useful stat gain\./);
 });
 
+test('a kit replacement shows its actual gains and losses separately from the full kit bonus', () => {
+  const help={...utilities()[0],r:{itemId:252436,name:'Mystic Medium Armor Kit',recipeUrl:'https://example.test/mystic',icon:''},
+    perItemEffects:{'Spell Power':2,Armor:16},maxUsefulQuantity:2,
+    selection:{className:'Priest',level:25,trees:{Discipline:2,Shadow:14},reason:'По текущим талантам для прокачки.'},
+    targets:[{slot:'chest',item:{id:100,name:'Equipped robe'},evidence:'known-kit',comparison:'tradeoff',
+      previous:{itemId:2313,name:'Medium Armor Kit',effects:{Stamina:2,Armor:16}},
+      changes:[{stat:'Spell Power',diff:2},{stat:'Stamina',diff:-2}]},
+      {slot:'hand',item:{id:101,name:'Equipped gloves'},evidence:'not-reported',comparison:'needs-check',previous:null,
+        changes:[{stat:'Spell Power',diff:2},{stat:'Armor',diff:16}]}]};
+  const markup=panel([], [help]).renderPanel(entry('utility-recipient'));
+  assert.match(markup,/Характеристики накладки на одну вещь/);
+  assert.match(markup,/Вместо Medium Armor Kit:/);
+  assert.match(markup,/wc-down">−2<\/span> выносливости/);
+  assert.match(markup,/wc-up">\+2<\/span> силы заклинаний/);
+  assert.doesNotMatch(markup,/wc-up">\+16<\/span> брони/);
+  assert.match(markup,/Priest · 25 ур\. · Discipline 2 \/ Shadow 14/);
+  assert.match(markup,/Обмен характеристик — учтите потери/);
+  assert.match(markup,/На отмеченных вещах улучшение не указано/);
+  assert.match(markup,/Помощь от персонажей других владельцев/);
+  assert.doesNotMatch(markup,/свободное улучшение подтверждены|Постоянного улучшения нет/);
+});
+
+test('a confirmed kit upgrade is not described as a missing enchantment and escapes context and old kit names', () => {
+  const help={...utilities()[0],r:{itemId:2313,name:'Medium Armor Kit',recipeUrl:'https://example.test/medium',icon:''},
+    perItemEffects:{Stamina:2,Armor:16},evidence:{status:'verified'},
+    selection:{className:'<Mage>',level:20,trees:{Fire:11},reason:'A & B'},
+    targets:[{slot:'chest',item:{id:100,name:'Robe'},evidence:'known-kit',comparison:'direct',
+      previous:{itemId:2304,name:'Light <Armor> Kit',effects:{Stamina:1,Armor:8}},
+      changes:[{stat:'Stamina',diff:1},{stat:'Armor',diff:8}]}]};
+  const markup=panel([], [help]).renderPanel(entry('utility-recipient'));
+  assert.match(markup,/Вместо Light &lt;Armor&gt; Kit/);
+  assert.match(markup,/&lt;Mage&gt;/);
+  assert.match(markup,/A &amp; B/);
+  assert.match(markup,/Прирост без потерь по характеристикам накладки/);
+  assert.doesNotMatch(markup,/улучшение не указано|Проверить текущее улучшение|Постоянного улучшения нет|Обмен характеристик/);
+});
+
 test('empty optional lists preserve production equipment panels, badges and slot replacements', () => {
   let baselineSource;
   for (const ref of ['origin/main', 'HEAD']) {

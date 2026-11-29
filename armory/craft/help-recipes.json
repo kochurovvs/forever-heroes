@@ -211,6 +211,390 @@
         "learning": "trainer",
         "materialNote": ""
       }
+    },
+    {
+      "itemId": 252437,
+      "name": "Forceful Medium Armor Kit",
+      "profession": "Leatherworking",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/forceful-medium-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_15.jpg",
+      "reagents": [
+        {
+          "itemId": 2454,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/forceful-medium-armor-kit/",
+        "checkedOn": "2026-11-29",
+        "scope": "Reviewed direct Alchemy dependency only; not the complete recipe.",
+        "outputQuantityBasis": "Single kit output shown on the complete recipe card.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252436,
+      "name": "Mystic Medium Armor Kit",
+      "profession": "Leatherworking",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/mystic-medium-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_15.jpg",
+      "reagents": [
+        {
+          "itemId": 2455,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/mystic-medium-armor-kit/",
+        "checkedOn": "2026-11-29",
+        "scope": "Reviewed direct Alchemy dependency only; not the complete recipe.",
+        "outputQuantityBasis": "Single kit output shown on the complete recipe card.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252453,
+      "name": "Forceful Heavy Armor Kit",
+      "profession": "Leatherworking",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/forceful-heavy-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_16.jpg",
+      "reagents": [
+        {
+          "itemId": 6662,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/forceful-heavy-armor-kit/",
+        "checkedOn": "2026-11-29",
+        "scope": "Reviewed direct Alchemy dependency only; not the complete recipe.",
+        "outputQuantityBasis": "Single kit output shown on the complete recipe card.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252452,
+      "name": "Mystic Heavy Armor Kit",
+      "profession": "Leatherworking",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/mystic-heavy-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_16.jpg",
+      "reagents": [
+        {
+          "itemId": 3385,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/mystic-heavy-armor-kit/",
+        "checkedOn": "2026-11-29",
+        "scope": "Reviewed direct Alchemy dependency only; not the complete recipe.",
+        "outputQuantityBasis": "Single kit output shown on the complete recipe card.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252463,
+      "name": "Forceful Thick Armor Kit",
+      "profession": "Leatherworking",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/forceful-thick-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_07.jpg",
+      "reagents": [
+        {
+          "itemId": 3391,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/forceful-thick-armor-kit/",
+        "checkedOn": "2026-11-29",
+        "scope": "Reviewed direct Alchemy dependency only; not the complete recipe.",
+        "outputQuantityBasis": "Single kit output shown on the complete recipe card.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252462,
+      "name": "Mystic Thick Armor Kit",
+      "profession": "Leatherworking",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/mystic-thick-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_07.jpg",
+      "reagents": [
+        {
+          "itemId": 3827,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/mystic-thick-armor-kit/",
+        "checkedOn": "2026-11-29",
+        "scope": "Reviewed direct Alchemy dependency only; not the complete recipe.",
+        "outputQuantityBasis": "Single kit output shown on the complete recipe card.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252488,
+      "name": "Forceful Rugged Armor Kit",
+      "profession": "Leatherworking",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/forceful-rugged-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_09.jpg",
+      "reagents": [
+        {
+          "itemId": 9206,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/forceful-rugged-armor-kit/",
+        "checkedOn": "2026-11-29",
+        "scope": "Reviewed direct Alchemy dependency only; not the complete recipe.",
+        "outputQuantityBasis": "Single kit output shown on the complete recipe card.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252487,
+      "name": "Mystic Rugged Armor Kit",
+      "profession": "Leatherworking",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/mystic-rugged-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_09.jpg",
+      "reagents": [
+        {
+          "itemId": 13444,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/mystic-rugged-armor-kit/",
+        "checkedOn": "2026-11-29",
+        "scope": "Reviewed direct Alchemy dependency only; not the complete recipe.",
+        "outputQuantityBasis": "Single kit output shown on the complete recipe card.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 2454,
+      "name": "Elixir of Minor Strength",
+      "profession": "Alchemy",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/elixir-of-minor-strength/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_56.jpg",
+      "reagents": [],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/alchemy/elixir-of-minor-strength/",
+        "checkedOn": "2026-11-29",
+        "learning": "trainer",
+        "learnedAt": null,
+        "knowledgeRule": "Use actual learned API recipe output; learning metadata is not knowledge.",
+        "scope": "Alchemy producer only; herb and vial dependencies deliberately not expanded.",
+        "outputQuantityBasis": "One output on the complete recipe card; the profession guide has an empty quantity marker for this recipe, while multiple-output recipes explicitly display Creates N×. This is not item stack size.",
+        "quantitySourceUrl": "https://theforeverera.com/en/guides/professions/alchemy/#r-2329",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0,
+        "itemDataUrl": "https://theforeverera.com/data/items/en/chunk-1.json"
+      }
+    },
+    {
+      "itemId": 2455,
+      "name": "Minor Mana Potion",
+      "profession": "Alchemy",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/minor-mana-potion/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_70.jpg",
+      "reagents": [],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/alchemy/minor-mana-potion/",
+        "checkedOn": "2026-11-29",
+        "learning": "trainer",
+        "learnedAt": null,
+        "knowledgeRule": "Use actual learned API recipe output; learning metadata is not knowledge.",
+        "scope": "Alchemy producer only; herb and vial dependencies deliberately not expanded.",
+        "outputQuantityBasis": "One output on the complete recipe card; the profession guide has an empty quantity marker for this recipe, while multiple-output recipes explicitly display Creates N×. This is not item stack size.",
+        "quantitySourceUrl": "https://theforeverera.com/en/guides/professions/alchemy/#r-2331",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0,
+        "itemDataUrl": "https://theforeverera.com/data/items/en/chunk-1.json"
+      }
+    },
+    {
+      "itemId": 6662,
+      "name": "Elixir of Giant Growth",
+      "profession": "Alchemy",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/elixir-of-giant-growth/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_10.jpg",
+      "reagents": [],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/alchemy/elixir-of-giant-growth/",
+        "checkedOn": "2026-11-29",
+        "learning": "pattern-item",
+        "learnedAt": 90,
+        "knowledgeRule": "Use actual learned API recipe output; learning metadata is not knowledge.",
+        "scope": "Alchemy producer only; herb and vial dependencies deliberately not expanded.",
+        "outputQuantityBasis": "One output on the complete recipe card; the profession guide has an empty quantity marker for this recipe, while multiple-output recipes explicitly display Creates N×. This is not item stack size.",
+        "quantitySourceUrl": "https://theforeverera.com/en/guides/professions/alchemy/#r-8240",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0,
+        "itemDataUrl": "https://theforeverera.com/data/items/en/chunk-3.json"
+      }
+    },
+    {
+      "itemId": 3385,
+      "name": "Lesser Mana Potion",
+      "profession": "Alchemy",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/lesser-mana-potion/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_71.jpg",
+      "reagents": [],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/alchemy/lesser-mana-potion/",
+        "checkedOn": "2026-11-29",
+        "learning": "trainer",
+        "learnedAt": null,
+        "knowledgeRule": "Use actual learned API recipe output; learning metadata is not knowledge.",
+        "scope": "Alchemy producer only; herb and vial dependencies deliberately not expanded.",
+        "outputQuantityBasis": "One output on the complete recipe card; the profession guide has an empty quantity marker for this recipe, while multiple-output recipes explicitly display Creates N×. This is not item stack size.",
+        "quantitySourceUrl": "https://theforeverera.com/en/guides/professions/alchemy/#r-3173",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0,
+        "itemDataUrl": "https://theforeverera.com/data/items/en/chunk-1.json"
+      }
+    },
+    {
+      "itemId": 3391,
+      "name": "Elixir of Ogre Strength",
+      "profession": "Alchemy",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/elixir-of-ogre-strength/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_57.jpg",
+      "reagents": [],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/alchemy/elixir-of-ogre-strength/",
+        "checkedOn": "2026-11-29",
+        "learning": "pattern-item",
+        "learnedAt": 150,
+        "knowledgeRule": "Use actual learned API recipe output; learning metadata is not knowledge.",
+        "scope": "Alchemy producer only; herb and vial dependencies deliberately not expanded.",
+        "outputQuantityBasis": "One output on the complete recipe card; the profession guide has an empty quantity marker for this recipe, while multiple-output recipes explicitly display Creates N×. This is not item stack size.",
+        "quantitySourceUrl": "https://theforeverera.com/en/guides/professions/alchemy/#r-3188",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0,
+        "itemDataUrl": "https://theforeverera.com/data/items/en/chunk-1.json"
+      }
+    },
+    {
+      "itemId": 3827,
+      "name": "Mana Potion",
+      "profession": "Alchemy",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/mana-potion/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_72.jpg",
+      "reagents": [],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/alchemy/mana-potion/",
+        "checkedOn": "2026-11-29",
+        "learning": "trainer",
+        "learnedAt": null,
+        "knowledgeRule": "Use actual learned API recipe output; learning metadata is not knowledge.",
+        "scope": "Alchemy producer only; herb and vial dependencies deliberately not expanded.",
+        "outputQuantityBasis": "One output on the complete recipe card; the profession guide has an empty quantity marker for this recipe, while multiple-output recipes explicitly display Creates N×. This is not item stack size.",
+        "quantitySourceUrl": "https://theforeverera.com/en/guides/professions/alchemy/#r-3452",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0,
+        "itemDataUrl": "https://theforeverera.com/data/items/en/chunk-1.json"
+      }
+    },
+    {
+      "itemId": 9206,
+      "name": "Elixir of Greater Strength",
+      "profession": "Alchemy",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/elixir-of-greater-strength/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_59.jpg",
+      "reagents": [],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/alchemy/elixir-of-greater-strength/",
+        "checkedOn": "2026-11-29",
+        "learning": "pattern-item",
+        "learnedAt": 245,
+        "knowledgeRule": "Use actual learned API recipe output; learning metadata is not knowledge.",
+        "scope": "Alchemy producer only; herb and vial dependencies deliberately not expanded.",
+        "outputQuantityBasis": "One output on the complete recipe card; the profession guide has an empty quantity marker for this recipe, while multiple-output recipes explicitly display Creates N×. This is not item stack size.",
+        "quantitySourceUrl": "https://theforeverera.com/en/guides/professions/alchemy/#r-11472",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0,
+        "itemDataUrl": "https://theforeverera.com/data/items/en/chunk-4.json"
+      }
+    },
+    {
+      "itemId": 13444,
+      "name": "Major Mana Potion",
+      "profession": "Alchemy",
+      "outputQuantity": 1,
+      "transferable": true,
+      "recipeUrl": "https://theforeverera.com/en/recipes/alchemy/major-mana-potion/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_potion_76.jpg",
+      "reagents": [],
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/alchemy/major-mana-potion/",
+        "checkedOn": "2026-11-29",
+        "learning": "pattern-item",
+        "learnedAt": 295,
+        "knowledgeRule": "Use actual learned API recipe output; learning metadata is not knowledge.",
+        "scope": "Alchemy producer only; herb and vial dependencies deliberately not expanded.",
+        "outputQuantityBasis": "One output on the complete recipe card; the profession guide has an empty quantity marker for this recipe, while multiple-output recipes explicitly display Creates N×. This is not item stack size.",
+        "quantitySourceUrl": "https://theforeverera.com/en/guides/professions/alchemy/#r-17580",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0,
+        "itemDataUrl": "https://theforeverera.com/data/items/en/chunk-6.json"
+      }
     }
   ],
   "armorKits": [
@@ -219,7 +603,8 @@
       "name": "Light Armor Kit",
       "profession": "Leatherworking",
       "transferable": true,
-      "requiredLevel": 0,
+      "requiredLevel": 1,
+      "requiredItemLevel": 0,
       "slots": [
         "chest",
         "leg",
@@ -234,9 +619,412 @@
       "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_17.jpg",
       "source": {
         "url": "https://theforeverera.com/en/recipes/leatherworking/light-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/2304/",
         "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
         "learning": "with-profession",
-        "knowledgeRule": "Learning method is metadata only; actual known_recipes must confirm this output."
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 2313,
+      "name": "Medium Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 5,
+      "requiredItemLevel": 0,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Stamina": 2,
+        "Armor": 16
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/medium-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_15.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/medium-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/2313/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "trainer",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252437,
+      "name": "Forceful Medium Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 15,
+      "requiredItemLevel": 0,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Attack Power": 4,
+        "Armor": 16
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/forceful-medium-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_15.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/forceful-medium-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/252437/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "pattern-item",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252436,
+      "name": "Mystic Medium Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 15,
+      "requiredItemLevel": 0,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Spell Power": 2,
+        "Armor": 16
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/mystic-medium-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_15.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/mystic-medium-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/252436/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "pattern-item",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 4265,
+      "name": "Heavy Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 20,
+      "requiredItemLevel": 15,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Stamina": 3,
+        "Armor": 24
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/heavy-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_16.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/heavy-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/4265/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "trainer",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252453,
+      "name": "Forceful Heavy Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 30,
+      "requiredItemLevel": 15,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Attack Power": 6,
+        "Armor": 24
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/forceful-heavy-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_16.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/forceful-heavy-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/252453/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "pattern-item",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252452,
+      "name": "Mystic Heavy Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 30,
+      "requiredItemLevel": 15,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Spell Power": 4,
+        "Armor": 24
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/mystic-heavy-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_16.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/mystic-heavy-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/252452/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "pattern-item",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 8173,
+      "name": "Thick Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 30,
+      "requiredItemLevel": 25,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Stamina": 4,
+        "Armor": 32
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/thick-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_07.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/thick-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/8173/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "trainer",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252463,
+      "name": "Forceful Thick Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 40,
+      "requiredItemLevel": 25,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Attack Power": 8,
+        "Armor": 32
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/forceful-thick-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_07.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/forceful-thick-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/252463/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "pattern-item",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252462,
+      "name": "Mystic Thick Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 40,
+      "requiredItemLevel": 25,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Spell Power": 5,
+        "Armor": 32
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/mystic-thick-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_07.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/mystic-thick-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/252462/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "pattern-item",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 15564,
+      "name": "Rugged Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 40,
+      "requiredItemLevel": 35,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Stamina": 5,
+        "Armor": 40
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/rugged-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_09.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/rugged-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/15564/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "trainer",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252488,
+      "name": "Forceful Rugged Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 50,
+      "requiredItemLevel": 35,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Attack Power": 10,
+        "Armor": 40
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/forceful-rugged-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_09.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/forceful-rugged-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/252488/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "pattern-item",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
+      }
+    },
+    {
+      "itemId": 252487,
+      "name": "Mystic Rugged Armor Kit",
+      "profession": "Leatherworking",
+      "transferable": true,
+      "requiredLevel": 50,
+      "requiredItemLevel": 35,
+      "slots": [
+        "chest",
+        "leg",
+        "hand",
+        "foot"
+      ],
+      "effects": {
+        "Spell Power": 6,
+        "Armor": 40
+      },
+      "recipeUrl": "https://theforeverera.com/en/recipes/leatherworking/mystic-rugged-armor-kit/",
+      "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_misc_armorkit_09.jpg",
+      "source": {
+        "url": "https://theforeverera.com/en/recipes/leatherworking/mystic-rugged-armor-kit/",
+        "itemUrl": "https://theforeverera.com/en/items/252487/",
+        "checkedOn": "2026-11-29",
+        "build": "1.60.1.71091",
+        "learning": "pattern-item",
+        "knowledgeRule": "Training metadata is not proof of a character knowing this recipe; match the item output against an actually learned API recipe.",
+        "levelSemantics": "requiredLevel is the character use requirement; requiredItemLevel is the enchanted equipment requirement; itemLevel belongs to the kit itself.",
+        "zeroSemantics": "Zero means no corresponding restriction is displayed by the inspected full tooltip.",
+        "transferabilityBasis": "TFE compact item schema normalizes omitted bind to 0; meta.bind[0] is No binding; full tooltip matches; no fallback flag.",
+        "schemaURL": "https://theforeverera.com/js/item-tooltip.js",
+        "bindingValue": 0
       }
     }
   ],

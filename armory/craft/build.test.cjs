@@ -16,3 +16,18 @@ test('production builder requires learned outputs and never guesses bags or prof
   assert.equal(learned.utilityHelp.filter(row=>row.type==='bag').length,0);
   assert.equal(JSON.stringify(learned).includes('"demo"'),false);
 });
+
+test('a selected specialist kit creates direct alchemy help only with an actually learned potion',()=>{
+  const heroes=[hero('leatherworker','Leatherworking'),hero('alchemist','Alchemy'),hero('recipient')];
+  const known={leatherworker:{Leatherworking:[2304,2313,252436]},alchemist:{Alchemy:[2455]}};
+  const result=build({heroes,known});
+  const kit=result.utilityHelp.find(row=>row.h.key==='recipient');
+  assert.equal(kit.r.itemId,252436);
+  const reagent=result.reagentHelp.find(row=>row.target.h.key==='recipient' && row.target.r.id===252436);
+  assert.equal(reagent.reagent.itemId,2455);
+  assert.equal(reagent.reagent.quantity,2);
+  assert.deepEqual(reagent.helpers,[{key:'alchemist',name:'alchemist'}]);
+  assert.equal(build({heroes,known:{leatherworker:known.leatherworker}}).reagentHelp.length,0);
+  heroes[0].character.professions.primaries.push({name:'Alchemy'});
+  assert.equal(build({heroes,known}).reagentHelp.length,0,'no help when the kit maker already has the reagent profession');
+});
