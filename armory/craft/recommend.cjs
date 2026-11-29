@@ -4,8 +4,9 @@ const project = require('./effects.cjs');
 const armoryHero = require('./character.cjs');
 
 const armorTypes = {Warrior:'Mail',Paladin:'Mail',Rogue:'Leather',Hunter:'Leather',Druid:'Leather',Shaman:'Leather',Mage:'Cloth',Priest:'Cloth',Warlock:'Cloth'};
+const minimumGainToLoss = 1.25;
 
-// Pawn supplies a tie-breaker and a fallback for mixed trades; it cannot prove a verdict.
+// Pawn screens mixed trades and breaks ties. The action profile determines the verdict.
 function fallbackWeights(h) {
   const entries = Object.entries(h.talents.trees).filter(([,points])=>points>0);
   const total = entries.reduce((sum,[,points])=>sum+points,0);
@@ -97,15 +98,30 @@ function missingContext(raw,h) {
 function compare(h,r,scale) {
   const old=h.gear[r.slot], [before,after]=statsPair(old,r);
   const changes=[];
-  let score=0,gross=0;
+  const weightedChanges=new Map();
   for (const stat of new Set([...Object.keys(before),...Object.keys(after)])) {
     const diff=(after[stat]||0)-(before[stat]||0);
     if (Math.abs(diff)<1e-8) continue;
     const key=stat==='DPS'?(r.slot==='ranged'?'Ranged DPS':'Melee DPS'):stat;
     const value=diff*(scale[key]||0)*(stat==='Hit'?10:1);
-    score+=value; gross+=Math.abs(value); changes.push({stat,diff});
+    // Base and bonus armor contribute to the same armor total in this model.
+    const metric=stat==='Bonus Armor'?'Armor':stat;
+    weightedChanges.set(metric,(weightedChanges.get(metric)||0)+value);
+    changes.push({stat,diff});
   }
   if (!changes.some(c=>c.diff>0)) return null;
+  let gain=0,loss=0;
+  for (const value of weightedChanges.values()) {
+    if (value>0) gain+=value;
+    else loss-=value;
+  }
+  const direct=changes.every(c=>c.diff>0);
+  // A single action can improve even when the whole item is a poor trade.
+  // Require a margin on priced stats before assigning a role or an uncertainty label.
+  if (!direct && (gain<=0 || gain+1e-8<minimumGainToLoss*loss)) return null;
+  // Losing an unpriced equipped effect on top of priced stats leaves the cost open-ended.
+  if (loss>0 && old?.flags.length) return null;
+  const score=gain-loss;
   const raw=Object.fromEntries(changes.map(c=>[c.stat,c.diff]));
   const {values:p,effects}=project(h,r,changes);
   p.avoidance=raw.Agility||0; // Direction of the Agility component of dodge; no invented percentage.
@@ -116,7 +132,6 @@ function compare(h,r,scale) {
     const values=role.axes.map(k=>p[k]);
     return values.every(v=>Number.isFinite(v) && v>=0) && role.axes.some(k=>k!=='hit' && positive(p[k]));
   });
-  const direct=changes.every(c=>c.diff>0);
   const useful=positive(p.hp) || positive(p.armor) || positive(p.mana) || positive(p.mp5) ||
     positive(p.hp5) || positive(p.spirit) || positive(p.weapon) ||
     contexts.some(role=>role.axes.some(k=>k!=='hit' && positive(p[k]))) ||
@@ -135,7 +150,6 @@ function compare(h,r,scale) {
   const differentSchool=old && r.type==='Wand' && candidateSchool!==old.school;
   if (differentSchool) warnings.push('нужно знать сопротивление цели школам двух жезлов');
   if (!useful && !(raw.Hit>0 || score>0)) return null;
-  if (!direct && !good && score<=0) return null;
   const note=talentContext(h,r,raw);
   let kind,label,why;
   if (warnings.length) {
@@ -153,6 +167,7 @@ function compare(h,r,scale) {
       'Для защиты со щитом':'Сравнены здоровье, броня, защита и блок с текущим щитом.' })[label];
   } else {
     if (score<=0) return null;
+    const gross=gain+loss;
     const narrow=gross>0 && score/gross<=0.15;
     kind='marginal';label=narrow?'Малый перевес':'Зависит от боя';
     why=(narrow?'По весам веток выигрыш близок к потерям. ':'Ориентир по весам веток. ')+missingContext(raw,h);
