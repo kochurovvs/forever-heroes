@@ -1190,5 +1190,118 @@
         ]
       }
     ]
+  },
+  {
+    "id": "rfd",
+    "name": "Razorfen Downs",
+    "zone": "The Barrens",
+    "levels": [
+      37,
+      46
+    ],
+    "recommended": 39,
+    "note": "Вход на юге Степей, к востоку от дороги к Великому подъёмнику. Razorfen Kraul находится по другую сторону дороги.",
+    "sources": [
+      "https://www.method.gg/wow-forever/dungeons/razorfen-downs",
+      "https://www.wowhead.com/forever/guide/razorfen-downs-dungeon-overview-location-rewards",
+      "https://db.icy-veins.com/wow-forever/quests/zones/razorfen-downs/"
+    ],
+    "quests": [
+      {
+        "id": 6626,
+        "name": "A Host of Evil",
+        "min": 28,
+        "inside": false,
+        "giver": "Myriam Moonsinger",
+        "place": "The Barrens · у входа в Razorfen Downs · 49, 95",
+        "how": "Убей Razorfen Battleguard, Razorfen Thornweaver и Death's Head Cultist, затем вернись к Myriam."
+      },
+      {
+        "id": 6521,
+        "name": "An Unholy Alliance",
+        "min": 28,
+        "inside": false,
+        "faction": "Horde",
+        "giver": "Varimathras",
+        "place": "Undercity · Royal Quarter · 56.2, 92.6",
+        "how": "Найди Ambassador Malcin снаружи у Razorfen Downs и принеси его голову Varimathras.",
+        "prereqs": [
+          {
+            "id": 6522,
+            "name": "An Unholy Alliance · Small Scroll",
+            "giver": "Small Scroll",
+            "place": "Razorfen Kraul · Charlga Razorflank",
+            "how": "Возьми свиток у последнего босса Razorfen Kraul, начни задание и передай свиток Varimathras в Undercity."
+          }
+        ]
+      },
+      {
+        "id": 97196,
+        "name": "The Coldbringer's Eye",
+        "min": 34,
+        "inside": false,
+        "faction": "Horde",
+        "giver": "Sutara Plainstalker",
+        "place": "Mulgore · Skywatcher Plateau · 34.6, 22.8",
+        "how": "Забери глаз рядом с последним боссом Amnennar the Coldbringer и верни его Sutara."
+      },
+      {
+        "id": 96773,
+        "name": "The Coldbringer's Eye",
+        "min": 34,
+        "inside": false,
+        "faction": "Alliance",
+        "giver": "Archmage Lan'dalock",
+        "place": "Alterac Mountains · Dalaran · 15.3, 73.9",
+        "how": "Забери глаз рядом с последним боссом Amnennar the Coldbringer и верни его магу в Dalaran."
+      },
+      {
+        "id": 3341,
+        "name": "Bring the End",
+        "min": 37,
+        "inside": false,
+        "faction": "Horde",
+        "giver": "Andrew Brownell",
+        "place": "Undercity · Magic Quarter · 74, 33",
+        "how": "Принеси Andrew череп Amnennar the Coldbringer."
+      },
+      {
+        "id": 3636,
+        "name": "Bring the Light",
+        "min": 39,
+        "inside": false,
+        "faction": "Alliance",
+        "giver": "Archbishop Benedictus",
+        "place": "Stormwind City · Cathedral of Light · 39, 27",
+        "how": "Победи Amnennar the Coldbringer и вернись в собор."
+      },
+      {
+        "id": 3523,
+        "name": "Scourge of the Downs",
+        "min": 32,
+        "inside": true,
+        "giver": "Belnistrasz",
+        "place": "Razorfen Downs · Murder Pens",
+        "how": "Поговори с пленником и выслушай его. Перед началом сопровождения каждый в группе должен сдать ему это задание."
+      },
+      {
+        "id": 3525,
+        "name": "Extinguishing the Idol",
+        "min": 32,
+        "inside": true,
+        "giver": "Belnistrasz",
+        "place": "Razorfen Downs · Murder Pens",
+        "how": "Сопроводи Belnistrasz до идола и защищай его до конца ритуала.",
+        "prereqs": [
+          {
+            "id": 3523,
+            "name": "Scourge of the Downs",
+            "inside": true,
+            "giver": "Belnistrasz",
+            "place": "Razorfen Downs · Murder Pens"
+          }
+        ]
+      }
+    ]
   }
 ]

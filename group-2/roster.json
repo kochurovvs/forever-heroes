@@ -18,9 +18,7 @@
       "Дубленка Качественная"
     ]
   },
-  "plannedDungeons": [
-    "dalaran"
-  ],
+  "plannedDungeons": [],
   "allowMissingQuestJournals": true,
   "additionalDungeonCatalog": "leveling.json"
 }

@@ -13,6 +13,12 @@ from dungeons.view import ORIGINS, add_dungeons, member, quest_card
 
 class DungeonQuestsTest(unittest.TestCase):
     hero = {'name':'Test Hero','owner':'Test','character':{'class':{'name':'Mage','slug':'mage'},'level':18}}
+    base = '<style></style><main><header></header><h1>Heroes</h1></main><div id="hover-tip"></div>'
+
+    def roster(self, *levels):
+        return [{**self.hero, 'name': f'Hero {i}', 'character': {**self.hero['character'], 'level': level}}
+                for i, level in enumerate(levels)]
+
     def setUp(self):
         self.dungeon = {'id':'wc', 'levels':[15,25], 'quests':[
             {'id':i, 'name':'Quest '+str(i), 'giver':'Giver','place':'Place','how':'Steps',
@@ -83,8 +89,7 @@ class DungeonQuestsTest(unittest.TestCase):
     def test_all_dungeons_have_levels_and_working_tabs(self):
         catalog = json.loads((Path(__file__).parent/'dungeons/catalog.json').read_text())
         self.assertEqual({d['id'] for d in catalog if d['planned']}, {'sfk','bfd'})
-        base = '<style></style><main><header></header><h1>Heroes</h1></main><div id="hover-tip"></div>'
-        html = add_dungeons(base,[self.hero],catalog,{})
+        html = add_dungeons(self.base,self.roster(18, 25),catalog,{})
         self.assertIn('id="pick-sfk" aria-controls="dg-report-sfk" checked', html)
         self.assertIn('Blackfathom Deeps',html)
         self.assertNotIn('__DG_', html)
@@ -95,6 +100,29 @@ class DungeonQuestsTest(unittest.TestCase):
             self.assertIn(f'#pick-{d["id"]}:checked~#dg-report-{d["id"]}', html)
             self.assertIn(f'aria-controls="dg-report-{d["id"]}"',html)
             self.assertIn(f'Для группы · {d["recommended"]} ур.',html)
+
+    def test_visible_dungeons_require_one_member_in_range(self):
+        root = Path(__file__).parent / 'dungeons'
+        catalog = json.loads((root / 'catalog.json').read_text())
+        rfd = next(d for d in json.loads((root / 'leveling.json').read_text()) if d['id'] == 'rfd')
+        self.assertEqual(rfd['levels'], [37, 46])
+        for levels, visible in [((36, 47, None), False), ((36, 37, 47), True), ((46,), True)]:
+            with self.subTest(levels=levels):
+                page = add_dungeons(self.base, self.roster(*levels), [*catalog, rfd], {})
+                for marker in ['id="pick-rfd"', 'for="pick-rfd"', 'id="dg-report-rfd"']:
+                    self.assertEqual(marker in page, visible)
+                self.assertNotIn('id="pick-sfk"', page)
+                if visible:
+                    self.assertIn('aria-controls="dg-report-rfd" checked', page)
+                    self.assertEqual(page.count('class="dg-member '), len(levels))
+                else:
+                    self.assertNotIn('role="group" aria-label="Выбор подземелья"', page)
+                    self.assertIn('нет подходящих подземелий', page)
+
+        for heroes in ([], self.roster(None), [{**self.hero, 'character': None}]):
+            page = add_dungeons(self.base, heroes, [rfd], {})
+            self.assertNotIn('id="pick-rfd"', page)
+            self.assertIn('Пока нет данных об уровнях', page)
 
     def test_level_fit_uses_inclusive_bounds_even_without_a_journal(self):
         for level, state, label in [(12, 'below', '−3'), (15, 'within', '✓'),

@@ -54,7 +54,9 @@ def chain_details(q, progress):
     final = f'<p>{address(q)}</p><p>{escape(q.get("objective", q["how"]))}</p>'
     if not steps:
         return final
-    if q['inside']:
+    if q['inside'] and steps[0].get('inside'):
+        tip = 'Цепочка начинается внутри подземелья. Сначала сдайте первое задание всей группой.'
+    elif q['inside']:
         tip = 'Возьми первое задание до входа. Сдай его внутри, затем возьми продолжение.'
     else:
         tip = 'Сдай предыдущие задания до входа. Пока цепочка не пройдена, принять этот квест от группы нельзя.'
@@ -222,19 +224,30 @@ def report(d, heroes, records):
 
 
 def add_dungeons(page, heroes, catalog, snapshot):
+    levels = {(h.get('character') or {}).get('level') for h in heroes}
+    levels.discard(None)
+    catalog = [d for d in catalog if any(d['levels'][0] <= level <= d['levels'][1] for level in levels)]
     records = snapshot.get('heroes', {})
     times = [r['time'] for r in records.values()]
     when = stamp(max(times)) if times else 'нет снимка'
-    plans = [d['id'] for d in catalog if d.get('planned')]
-    default = plans[0] if plans else 'wc'
+    ids = [d['id'] for d in catalog]
+    default = next((d['id'] for d in catalog if d.get('planned')), 'wc')
+    if ids and default not in ids:
+        default = ids[0]
     radios = ''.join(f'<input type="radio" class="dg-radio" name="dungeon" id="pick-{d["id"]}" aria-controls="dg-report-{d["id"]}" '+('checked' if d['id']==default else '')+'>' for d in catalog)
     tabs = []
     for d in catalog:
-        planned = '<span class="dg-planned-label">В планах</span>' if d['planned'] else ''
-        style = ' dg-planned' if d['planned'] else ''
+        planned = '<span class="dg-planned-label">В планах</span>' if d.get('planned') else ''
+        style = ' dg-planned' if d.get('planned') else ''
         hint = escape(f'Диапазон уровней для {d["name"]}. Для совместного похода рекомендуем {d["recommended"]} ур.')
         tabs.append(f'<label for="pick-{d["id"]}" class="dg-{d["id"]}{style}"><span>{escape(d["name"])}</span><small><span data-tip="{hint}" title="{hint}">{d["levels"][0]}–{d["levels"][1]} ур.</span> {planned}</small></label>')
     tabs = ''.join(tabs)
+    if catalog:
+        content = (f'{radios}<div class="dg-switch" role="group" aria-label="Выбор подземелья">{tabs}</div>'
+                   + ''.join(report(d,heroes,records) for d in catalog))
+    else:
+        content = ('<p>Для текущих уровней героев в каталоге нет подходящих подземелий.</p>' if levels
+                   else '<p>Пока нет данных об уровнях героев группы.</p>')
     css = (HERE/'styles.css').read_text(encoding='utf-8')
     selectors = {
         '__DG_SELECTED__': '#pick-{id}:checked~.dg-switch [for="pick-{id}"]',
@@ -245,8 +258,7 @@ def add_dungeons(page, heroes, catalog, snapshot):
         css = css.replace(marker, ','.join(selector.format(id=d['id']) for d in catalog) or ':not(*)')
     nav = '<span id="dungeons"></span><nav class="sqc-tabs" aria-label="Раздел страницы"><a href="#heroes">Heroes</a><a href="#dungeons">Dungeons</a></nav>'
     box = (f'<section id="sq-dungeons" aria-label="Подземелья"><div class="dg-toolbar"><h1>Подземелья</h1><small>Battle.net · {when}</small></div>'
-           f'<div class="dg-layout">{radios}<div class="dg-switch" role="group" aria-label="Выбор подземелья">{tabs}</div>'
-           + ''.join(report(d,heroes,records) for d in catalog) + '</div></section>')
+           f'<div class="dg-layout">{content}</div></section>')
     for marker in ('</style><main>', '</header><h1>', '</main><div id="hover-tip"'):
         if marker not in page:
             raise ValueError('Изменился шаблон страницы: '+marker)
