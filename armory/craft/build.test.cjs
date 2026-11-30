@@ -5,14 +5,20 @@ const build=require('./build.cjs');
 const hero=(key,profession)=>({name:key,owner:key,status:'ok',character:{slug:key,level:20,class:{name:'Mage'},
   professions:{primaries:profession?[{name:profession}]:[]},gear:{hand:{id:111,name:'Cloth gloves',item_subclass:{name:'Cloth'}}}}});
 
-test('production builder requires learned outputs and never guesses bags or profession starter recipes',()=>{
+test('production builder requires learned outputs and separates a bag offer from an inventory-backed upgrade',()=>{
   const heroes=[hero('leatherworker','Leatherworking'),hero('tailor','Tailoring'),hero('recipient')];
   const unknown=build({heroes,known:{}});
   assert.deepEqual(unknown,{craft:[],reagentHelp:[],utilityHelp:[]});
   const learned=build({heroes,known:{leatherworker:{Leatherworking:[2304]},tailor:{Tailoring:[4245]}}});
-  assert.equal(learned.utilityHelp.length,2);
-  assert.ok(learned.utilityHelp.every(row=>row.type==='armor-kit' && row.evidence.status==='needs-check'));
-  assert.ok(learned.utilityHelp.every(row=>row.makers[0].key==='leatherworker'));
+  const kits=learned.utilityHelp.filter(row=>row.type==='armor-kit');
+  assert.equal(kits.length,2);
+  assert.ok(kits.every(row=>row.evidence.status==='needs-check'));
+  assert.ok(kits.every(row=>row.makers[0].key==='leatherworker'));
+  const offers=learned.utilityHelp.filter(row=>row.type==='bag-offer');
+  assert.equal(offers.length,1);
+  assert.equal(offers[0].r.itemId,4245);
+  assert.equal(offers[0].h,undefined);
+  assert.equal(offers[0].maxUsefulQuantity,undefined);
   assert.equal(learned.utilityHelp.filter(row=>row.type==='bag').length,0);
   assert.equal(JSON.stringify(learned).includes('"demo"'),false);
 });

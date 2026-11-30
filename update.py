@@ -255,11 +255,24 @@ def render_dashboard(template, data, icons):
 
 def cached_craft_help(cached_data, heroes):
     """Use only a production snapshot's recommendations for current members."""
-    members = {h['character']['slug'] for h in heroes
+    members = {h['character']['slug']: h for h in heroes
                if h.get('status') == 'ok' and not h.get('stale')
                and h.get('character') and h['character'].get('slug')}
     def people_known(people):
         return bool(people) and all(person.get('key') in members for person in people)
+    bag_members = {key: hero for key, hero in members.items()
+                   if isinstance(hero.get('owner'), str) and hero['owner'].strip()
+                   and type(hero['character'].get('level')) is int and hero['character']['level'] > 0}
+    def bag_offer_available(offer):
+        required_level = (offer.get('r') or {}).get('requiredLevel')
+        if type(required_level) is not int or required_level < 0:
+            return False
+        # Match the live offer gate for every alternative maker. A retained
+        # recipe alone cannot establish help after the other owners disappear.
+        return all(maker['key'] in bag_members and any(
+            hero['owner'] != bag_members[maker['key']]['owner']
+            and hero['character']['level'] >= required_level
+            for hero in bag_members.values()) for maker in offer['makers'])
     result = {
         'craft': [m for m in cached_data.get('craft', [])
                   if m['h']['key'] in members and people_known(m['makers'])],
@@ -274,7 +287,11 @@ def cached_craft_help(cached_data, heroes):
         and people_known(m['makers']) and people_known(m['helpers'])]
     result['utilityHelp'] = [m for m in cached_data.get('utilityHelp', [])
         if m.get('evidence', {}).get('status') in ('verified', 'needs-check')
-        and m['h']['key'] in members and people_known(m['makers'])]
+        and people_known(m['makers'])
+        and ((m.get('type') == 'bag-offer' and not m.get('h')
+              and m.get('evidence', {}).get('basis') == 'known-recipe-and-unreported-bag-inventory'
+              and bag_offer_available(m))
+             or (m.get('h') or {}).get('key') in members)]
     return result
 
 

@@ -28,8 +28,10 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
     }
   }
   for (const help of utilityHelp) {
-    if (!utilitiesReceived.has(help.h.key)) utilitiesReceived.set(help.h.key,[]);
-    utilitiesReceived.get(help.h.key).push(help);
+    if (help.h?.key) {
+      if (!utilitiesReceived.has(help.h.key)) utilitiesReceived.set(help.h.key,[]);
+      utilitiesReceived.get(help.h.key).push(help);
+    }
     for (const maker of help.makers || []) {
       if (!utilitiesOffered.has(maker.key)) utilitiesOffered.set(maker.key,[]);
       utilitiesOffered.get(maker.key).push(help);
@@ -42,17 +44,24 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
   function materialGroups(key) {
     const groups=new Map();
     for (const help of visibleMaterials(materialsOffered.get(key))) {
+      const makers=(help.makers||[]).filter(maker=>maker.key && maker.name);
+      if (!makers.length) continue;
       const id=help.reagent.itemId;
-      if (!groups.has(id)) groups.set(id,{reagent:help.reagent,uses:new Map(),evidence:help.evidence,demo:true});
-      const group=groups.get(id), itemId=help.target.r.id;
-      if (!group.uses.has(itemId)) group.uses.set(itemId,{item:help.target.r,quantities:new Set(),demo:true});
-      const use=group.uses.get(itemId);
-      use.quantities.add(help.reagent.quantity);
+      if (!groups.has(id)) groups.set(id,{reagent:help.reagent,uses:new Map(),demo:true});
+      const group=groups.get(id), useKey=(help.target.r.id??help.target.r.itemId)+':'+help.reagent.quantity;
+      if (!group.uses.has(useKey)) group.uses.set(useKey,{item:help.target.r,quantity:help.reagent.quantity,makers:new Map(),demo:true});
+      const use=group.uses.get(useKey);
+      for (const maker of makers) {
+        if (!use.makers.has(maker.key)) use.makers.set(maker.key,{person:maker,demo:true});
+        const contact=use.makers.get(maker.key);
+        contact.demo=contact.demo && isDemo(help);
+      }
       use.demo=use.demo && isDemo(help);
       group.demo=group.demo && isDemo(help);
-      if (!isDemo(help)) group.evidence=help.evidence;
     }
-    return [...groups.values()].map(group=>({...group,uses:[...group.uses.values()].sort((a,b)=>a.item.name.localeCompare(b.item.name))}))
+    return [...groups.values()].map(group=>({...group,uses:[...group.uses.values()].map(use=>({...use,
+      makers:[...use.makers.values()].sort((a,b)=>a.person.name.localeCompare(b.person.name)||a.person.key.localeCompare(b.person.key))
+    })).sort((a,b)=>a.item.name.localeCompare(b.item.name)||a.quantity-b.quantity)}))
       .sort((a,b)=>Number(a.demo)-Number(b.demo)||a.reagent.name.localeCompare(b.reagent.name));
   }
   const verdictLabels={
@@ -166,7 +175,8 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
     if (materials.length || useful.length || orders.length) {
       const count=[materials.length?'реагенты: '+materials.length:'',useful.length?'полезные предметы: '+useful.length:'',orders.length?'экипировка: '+orders.length:''].filter(Boolean).join(' · ');
       sections.push('<details class="wc-extra" data-reagent-offers><summary>'+label+' <span>· '+html(count)+'</span></summary>'+
-        (materials.length?'<h3 class="wc-list-heading">Помочь изготовлением реагента</h3><ul class="wc-materials">'+materials.map(materialMarkup).join('')+'</ul>':'')+
+        (materials.length?'<h3 class="wc-list-heading">Помочь изготовлением реагента</h3><ul class="wc-materials wc-reagent-list">'+materials.map(materialMarkup).join('')+'</ul>'+
+          '<p class="wc-material-note wc-materials-note">Количество на одну вещь; передать можно одному из мастеров в строке. Запасы неизвестны — согласуйте изготовление.</p>':'')+
         (useful.length?'<details class="wc-utility-offer-list"><summary>Полезные предметы <span>· '+useful.length+'</span></summary><ul class="wc-materials">'+useful.map(help=>utilityMarkup(help,'offer')).join('')+'</ul></details>':'')+
         (orders.length?'<h3 class="wc-list-heading">Готовая экипировка</h3><ul>'+items+'</ul>':'')+'</details>');
     }
@@ -196,28 +206,29 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
   }
   function materialMarkup(group) {
     const r=group.reagent, demo=group.demo;
-    const basis=demo?'Пример · рецепт не проверен':group.evidence?.basis==='profession-auto'?'Базовое умение профессии':'Рецепт подтверждён';
-    const uses=group.uses.map(use=>'<div class="wc-material-use" role="listitem">'+icon(use.item.icon)+
-      '<div>'+recipeLink(use.item)+(use.demo?'<span class="wc-use-demo">Тестовый пример</span>':'')+'</div>'+
-      '<span class="wc-use-quantity">'+html([...use.quantities].sort((a,b)=>a-b).join(' или '))+' шт.</span></div>').join('');
-    return '<li class="wc-material'+(demo?' wc-material-demo':'')+'" data-reagent-item="'+r.itemId+'" data-reagent-evidence="'+(demo?'demo':'verified')+'">'+
+    const demoMark='<span class="wc-use-demo">Тестовый пример</span>';
+    const uses=group.uses.map(use=>{
+      const makers=use.makers.map(contact=>personLink(contact.person)+(contact.demo && !use.demo?demoMark:''))
+        .join(' <span class="wc-or">или</span> ');
+      return '<div class="wc-material-use" role="listitem"><span class="wc-use-item">'+icon(use.item.icon)+recipeLink(use.item)+
+        '<span class="wc-use-quantity">'+html(use.quantity)+' шт.</span></span>'+
+        '<span class="wc-use-makers"><span class="wc-use-label">Передать:</span> '+makers+(use.demo && !demo?demoMark:'')+'</span></div>';
+    }).join('');
+    return '<li class="wc-material wc-reagent'+(demo?' wc-material-demo':'')+'" data-reagent-item="'+r.itemId+'" data-reagent-evidence="'+(demo?'demo':'verified')+'">'+
       '<span class="wc-material-icon">'+icon(r.icon)+'</span><div class="wc-order">'+
-      '<div class="wc-material-title">'+recipeLink(r)+' <span class="wc-material-tag">Реагент</span></div>'+
-      '<p class="wc-material-caption">Пригодится для изготовления</p><div class="wc-material-uses" role="list">'+uses+'</div>'+
-      '<p class="wc-material-note">Количество на одну вещь.</p>'+
-      '<div class="wc-material-proof"><span class="wc-proof-mark" aria-hidden="true">'+(demo?'?':'✓')+'</span> '+html(basis)+' <span class="wc-proof-profession">· '+html(professionNames[r.profession]||r.profession)+'</span></div>'+
-      (demo?'<p class="wc-material-note">Доступность рецепта у этого героя задана для примера.</p>':'')+
-      '<details class="wc-material-reason"><summary>Когда эта помощь нужна</summary><p>Эти вещи уже есть в рекомендациях. Их мастер не владеет профессией для изготовления этого реагента.</p>'+
-      (group.evidence?.materialNote?'<p>'+html(group.evidence.materialNote)+'</p>':'')+
-      '<p>Запасы неизвестны. Перечень показывает, где пригодится реагент, а не общий заказ.</p></details>'+
+      '<div class="wc-material-title">'+recipeLink(r)+(demo?' '+demoMark:'')+'</div>'+
+      '<div class="wc-material-uses" role="list">'+uses+'</div>'+
       '</div></li>';
   }
   function utilityMarkup(help,mode) {
     const r=help.r, demo=isDemo(help), check=help.evidence?.status==='needs-check';
-    const bag=help.type==='bag';
-    const people=mode==='offer'?'Для '+personLink(help.h):'Изготовит '+alternatives(help.makers);
+    const bagOffer=help.type==='bag-offer', bag=help.type==='bag' || bagOffer;
+    const people=bagOffer?'Может сшить по изученному рецепту':mode==='offer'?'Для '+personLink(help.h):'Изготовит '+alternatives(help.makers);
     let benefit='',body='',evidence='';
-    if (bag) {
+    if (bagOffer) {
+      benefit='<div class="wc-utility-benefit">'+r.capacity+' слотов</div>';
+      body='<p class="wc-material-note">Пригодится вместо обычной сумки меньше '+r.capacity+' слотов.</p>';
+    } else if (bag) {
       const capacities=[...new Set(help.replacements.map(replacement=>replacement.old.capacity))].sort((a,b)=>a-b);
       benefit='<div class="wc-utility-benefit">'+html(capacities.join(' / '))+' <span aria-hidden="true">→</span> '+r.capacity+' слотов</div>';
       body='<p class="wc-material-quantity">Заменить сумок: '+help.maxUsefulQuantity+' · <strong>+'+help.totalCapacityGain+' места всего</strong></p>'+
@@ -246,6 +257,8 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
         (tradeoff?'<p class="wc-material-note wc-proof-check">Замена с потерями подобрана по текущему развитию героя. Проверьте, подходит ли вам такой обмен характеристик.</p>':'');
     }
     if (demo) evidence='<div class="wc-material-proof">Тестовый пример</div><p class="wc-material-note">Исходные данные заданы для демонстрации.</p>';
+    else if (bagOffer) evidence='<div class="wc-material-proof">Изученный рецепт подтверждён.</div>'+
+      '<p class="wc-material-note wc-proof-check">Размеры надетых сумок неизвестны — сравните со своими.</p>';
     else if (bag) evidence=check?'<div class="wc-material-proof wc-proof-check">Проверьте текущие сумки.</div>':
       '<div class="wc-material-proof">Рецепт и размер текущих сумок подтверждены</div>';
     return '<li class="wc-material wc-utility'+(demo?' wc-material-demo':'')+'" data-utility-id="'+html(help.id)+'" data-utility-type="'+html(help.type)+'" data-utility-evidence="'+html(help.evidence.status)+'">'+

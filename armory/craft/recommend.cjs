@@ -46,6 +46,37 @@ function statsPair(old,r) {
 
 const spellSchools = {Mage:['Fire','Frost','Arcane'],Warlock:['Fire','Shadow'],Priest:['Holy','Shadow'],
   Druid:['Nature','Arcane'],Shaman:['Nature','Fire','Frost'],Paladin:['Holy']};
+const projectedLossAxes = {
+  Strength:['melee','cat'], Agility:['armor','physicalCrit','melee','ranged','cat'],
+  Stamina:['hp'], Intellect:['mana','spellCrit','melee'], Spirit:['spirit'],
+  Health:['hp'], Mana:['mana'], Armor:['armor'], 'Bonus Armor':['armor'],
+  'Attack Power':['melee','ranged','cat'], 'Ranged Attack Power':['ranged'],
+  'Critical Strike':['physicalCrit','spellCrit'], 'Spell Power':['damage','healing'],
+  'Spell Damage':['damage'], 'Spell Healing':['healing'], Hit:['hit'], DPS:['weapon'],
+  'Mana Regeneration per 5 sec':['mp5'], 'Health Per 5 Sec.':['hp5'],
+  Block:['block'], 'Shield Block':['blockValue'], Parry:['parry'], Defense:['defense']
+};
+const weightKey = (stat,r) => stat==='DPS' ? (r.slot==='ranged'?'Ranged DPS':'Melee DPS') : stat;
+function hasUnpricedLoss(h,r,changes,scale) {
+  return changes.some(change=>{
+    const {stat,diff}=change, key=weightKey(stat,r);
+    if (diff>=0 || (Object.hasOwn(scale,key) && Number.isFinite(scale[key]))) return false;
+    // Splitting Spell Power must preserve a scale's explicit decision to give it zero value.
+    if (['Spell Damage','Spell Healing'].includes(stat) &&
+        Object.hasOwn(scale,'Spell Power') && scale['Spell Power']===0) return false;
+    let axes=Object.hasOwn(projectedLossAxes,stat) ? projectedLossAxes[stat] : null;
+    const school=/^(Fire|Frost|Arcane|Nature|Shadow|Holy) Damage$/.exec(stat)?.[1];
+    if (school && Object.hasOwn(armorTypes,h.cls))
+      axes=spellSchools[h.cls]?.includes(school) ? [school] : [];
+    // A missing price is safe only when this model can establish no applicable loss.
+    // Use its class, resource, weapon and shield projections; do not infer a new weight.
+    // School bonuses affect the class's spell schools, not a wand's base DPS here.
+    // Unrecognized stats and incomplete projections remain unknown costs, not free losses.
+    if (!axes) return true;
+    const {values}=project(h,r,[change]);
+    return axes.some(axis=>!Number.isFinite(values[axis]) || values[axis]<-1e-8);
+  });
+}
 // Each scenario compares the direction of all its action metrics. Do not add AP, crit and mana together.
 function actionProfiles(h,r) {
   const t=h.talents.trees, learned=h.talents.learned, profiles=[];
@@ -102,7 +133,7 @@ function compare(h,r,scale) {
   for (const stat of new Set([...Object.keys(before),...Object.keys(after)])) {
     const diff=(after[stat]||0)-(before[stat]||0);
     if (Math.abs(diff)<1e-8) continue;
-    const key=stat==='DPS'?(r.slot==='ranged'?'Ranged DPS':'Melee DPS'):stat;
+    const key=weightKey(stat,r);
     const value=diff*(scale[key]||0)*(stat==='Hit'?10:1);
     // Base and bonus armor contribute to the same armor total in this model.
     const metric=stat==='Bonus Armor'?'Armor':stat;
@@ -116,6 +147,7 @@ function compare(h,r,scale) {
     else loss-=value;
   }
   const direct=changes.every(c=>c.diff>0);
+  if (!direct && hasUnpricedLoss(h,r,changes,scale)) return null;
   // A single action can improve even when the whole item is a poor trade.
   // Require a margin on priced stats before assigning a role or an uncertainty label.
   if (!direct && (gain<=0 || gain+1e-8<minimumGainToLoss*loss)) return null;

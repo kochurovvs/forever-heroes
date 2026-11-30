@@ -38,27 +38,26 @@ test('the automatic-looking armor-kit source still requires actual learned knowl
   assert.deepEqual(rows[0].perItemEffects, {Stamina: 1, Armor: 8});
 });
 
-test('unverified bag use-level metadata blocks a suggestion even with observed bags and learned recipes', () => {
+test('reviewed bags can be offered from recipe knowledge but an exact upgrade still needs observed inventory', () => {
   const heroes = [hero('recipient', 'one'), hero('tailor', 'two', ['Tailoring'])];
-  const known = {tailor: {Tailoring: catalog.bags.map(recipe => recipe.itemId)}};
+  const known = {tailor: {Tailoring: [4238,4240,4241]}};
   const bagState = {recipient: {status: 'known', bags: [
     {slot: 1, itemId: 4240, name: 'Woolen Bag', capacity: 8, kind: 'general'}
   ]}};
-  assert.ok(catalog.bags.length > 0);
-  assert.ok(catalog.bags.every(recipe => recipe.requiredLevel === null && recipe.source.unknownFields.includes('requiredLevel')));
-  assert.deepEqual(bags({heroes, known, bagState, recipes: catalog.bags}), []);
-  // Even after independent item metadata verification, the inventory itself
-  // must be provided. A missing snapshot must never create a fabricated bag.
-  const verifiedUseLevels = catalog.bags.map(recipe => ({...recipe, requiredLevel: 0}));
-  assert.deepEqual(bags({heroes, known, recipes: verifiedUseLevels}), []);
+  assert.deepEqual(bags({heroes, known, recipes: catalog.bags}), []);
+  const [offer]=bags.offers({heroes,known,recipes:catalog.bags});
+  assert.equal(offer.r.itemId,4241);
+  assert.equal(offer.r.capacity,10,'the current Green Woolen hotfix capacity is used');
+  const [upgrade]=bags({heroes,known,bagState,recipes:catalog.bags});
+  assert.equal(upgrade.totalCapacityGain,2);
+  assert.equal(upgrade.maxUsefulQuantity,1);
 });
 
-test('the reviewed shoulders dependency is direct, and conflicting Green Silk Pack data is absent', () => {
+test('the reviewed shoulders dependency is direct and catalogue evidence contains no demo data', () => {
   const shoulders = catalog.reagents.find(recipe => recipe.itemId === 4315);
   assert.ok(shoulders);
   assert.deepEqual(shoulders.reagents, [{itemId: 2319, quantity: 2}]);
   assert.equal(shoulders.profession, 'Tailoring');
-  assert.ok(!catalog.bags.some(recipe => recipe.itemId === 5764));
   assert.doesNotMatch(JSON.stringify(catalog), /illustrative|demo|fixture|assumed/i);
 });
 

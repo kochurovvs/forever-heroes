@@ -137,15 +137,24 @@
   .wc-extra summary{overflow-wrap:anywhere}
 }
 
-/* Optional craft-help preview: one reagent with its distinct useful outputs. */
-.wc-material .wc-material-uses {margin:7px 0;border-block:1px solid #3c4b46;padding-block:3px}
-.wc-material-demo .wc-material-uses {border-color:#514634}
-.wc-material-use {display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0}
-.wc-extra .wc-material-use img {width:25px;height:25px;border:1px solid #646050;border-radius:3px}
-.wc-material-use > div {min-width:0;line-height:1.4}
-.wc-extra .wc-material-use .wc-item-name {font-size:.76rem;font-weight:500;color:#d6cdac;overflow-wrap:anywhere}
-.wc-use-quantity {font:500 .71rem/1.4 system-ui,sans-serif;color:#dedbc2;white-space:nowrap}
-.wc-use-demo {display:block;font-size:.65rem;color:#d5b27e}
+/* Compact reagent offers retain the destination for each final recipe. */
+.wc-extra .wc-reagent-list {grid-template-columns:minmax(0,1fr);gap:6px;margin:6px 0 0}
+.wc-extra .wc-reagent {padding:8px 10px;gap:8px}
+.wc-reagent .wc-material-icon {padding-top:0}
+.wc-extra .wc-reagent .wc-material-icon img {width:24px;height:24px;border-radius:3px}
+.wc-reagent .wc-material-title {font-size:.82rem;line-height:1.35}
+.wc-reagent .wc-material-uses {margin:4px 0 0}
+.wc-material-use {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:baseline;gap:3px 14px;padding:4px 0;font:400 .74rem/1.4 system-ui,sans-serif}
+.wc-material-use + .wc-material-use {border-top:1px solid #ffffff09}
+.wc-use-item {display:flex;align-items:baseline;gap:6px;min-width:0}
+.wc-extra .wc-use-item img {width:18px;height:18px;border:1px solid #646050;border-radius:3px;align-self:center}
+.wc-extra .wc-use-item .wc-item-name {flex:1;min-width:0;font-size:.74rem;font-weight:500;color:#d6cdac;overflow-wrap:anywhere}
+.wc-use-quantity {font:500 .7rem/1.4 system-ui,sans-serif;color:#dedbc2;white-space:nowrap}
+.wc-use-makers {min-width:0;color:#b8c0b4;overflow-wrap:anywhere}
+.wc-use-label {color:#aeb4a8;font-size:.68rem}
+.wc-extra .wc-reagent .wc-person-link {font-size:.73rem;font-weight:500}
+.wc-use-demo {display:inline-block;margin-left:4px;font:400 .62rem/1.4 system-ui,sans-serif;color:#d5b27e}
+.wc-extra .wc-materials-note {margin:6px 0 12px}
 .wc-extra li p.wc-material-caption {font-size:.72rem;color:#aeb6ac;margin:7px 0 0}
 .wc-utility-benefit {font:600 1.05rem/1.45 system-ui,sans-serif;color:#b9d3b1;margin:8px 0}
 .wc-utility-benefit > span {color:#8d9a89;font-weight:400}
@@ -171,7 +180,7 @@
 .wc-extra .wc-utility-offer-list > summary span {color:#9fa997;font-weight:400}
 .wc-panel-with-materials > .wc-extra + .wc-extra {border-top:1px solid #474d3f;padding-top:6px}
 @media(max-width:520px){
-  .wc-material-use {grid-template-columns:23px minmax(0,1fr) auto;gap:6px}
-  .wc-extra .wc-material-use img {width:23px;height:23px}
+  .wc-material-use {grid-template-columns:minmax(0,1fr);gap:2px;padding:5px 0}
+  .wc-use-makers {padding-inline-start:24px}
   .wc-utility-benefit {font-size:.95rem}
 }

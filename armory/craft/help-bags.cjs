@@ -119,4 +119,36 @@ function recommendBagUpgrades({heroes = [], bagState = {}, recipes = [], known =
   return results;
 }
 
+/**
+ * With no observed inventory, publish a maker's capability, not an invented
+ * upgrade for a recipient. One largest known usable bag per maker is enough.
+ * These rows deliberately have no recipient, replacements, or order quantity.
+ */
+function recommendBagOffers({heroes = [], bagState = {}, recipes = [], known = {}} = {}) {
+  if (!Array.isArray(heroes) || !Array.isArray(recipes)) return [];
+  const active = [...new Map(heroes.map(activeHero).filter(Boolean).map(hero => [hero.key, hero])).values()]
+    .filter(hero => text(hero.owner) && positiveInteger(hero.level));
+  const catalog = bagCatalog(recipes), offers = new Map();
+  for (const maker of active) {
+    const chosen = catalog.find(({recipe, routes}) =>
+      routes.some(route => maker.professions.has(route.profession) &&
+        Array.isArray(known?.[maker.key]?.[route.profession]) &&
+        known[maker.key][route.profession].includes(recipe.itemId)) &&
+      active.some(hero => hero.owner !== maker.owner && hero.level >= recipe.requiredLevel &&
+        knownGeneralSlots(bagState?.[hero.key]).length < 4));
+    if (!chosen) continue;
+    const {recipe, routes} = chosen;
+    if (!offers.has(recipe.itemId)) offers.set(recipe.itemId, {
+      id: 'bag-offer/' + recipe.itemId, type: 'bag-offer', r: recipe, makers: [],
+      evidence: {status: 'needs-check', basis: 'known-recipe-and-unreported-bag-inventory',
+        scope: 'maker-capability-only', recipeSources: routes.map(route => route.source).filter(Boolean)}
+    });
+    offers.get(recipe.itemId).makers.push(identity(maker));
+  }
+  return [...offers.values()].map(offer => ({...offer,
+    makers: offer.makers.sort((a,b) => a.name.localeCompare(b.name))}))
+    .sort((a,b) => b.r.capacity - a.r.capacity || a.r.itemId - b.r.itemId);
+}
+
 module.exports = recommendBagUpgrades;
+module.exports.offers = recommendBagOffers;

@@ -15,6 +15,7 @@ const factory = script => vm.runInNewContext(script + ';createGuildCraft;', {qua
 const panel = (materials = [], utilities = [], matches = []) => factory(source)(matches, {icons: {}}, esc, materials, utilities);
 const entry = key => ({name: key, character: {slug: key}});
 const occurrences = (markup, text) => markup.split(text).length - 1;
+const materialUses = markup => [...markup.matchAll(/<div class="wc-material-use" role="listitem">([\s\S]*?)<\/div>/g)].map(match => match[1]);
 
 function material({itemId = 200, targetId = 100, recipient = 'SECRET_RECIPIENT_A',
   maker = 'SECRET_CRAFTER_A', quantity = 2, status = 'verified'} = {}) {
@@ -51,7 +52,7 @@ function gearMatch() {
     changes: [{stat: 'Stamina', diff: 1}], effects: [], note: ''};
 }
 
-test('one reagent card and one use per final item, without recipient/crafter details or summed orders', () => {
+test('one reagent card keeps the actual final-item makers and deduplicates alternatives without summing quantities', () => {
   const first = material();
   const markup = panel([first, first, material({recipient: 'SECRET_RECIPIENT_B', maker: 'SECRET_CRAFTER_B'}),
     material({targetId: 101, recipient: 'SECRET_RECIPIENT_C', quantity: 1})]).renderPanel(entry('helper'));
@@ -61,22 +62,70 @@ test('one reagent card and one use per final item, without recipient/crafter det
   assert.equal(occurrences(markup, '>Final item 101</a>'), 1);
   assert.equal(occurrences(markup, 'class="wc-use-quantity">2 шт.</span>'), 1);
   assert.equal(occurrences(markup, 'class="wc-use-quantity">1 шт.</span>'), 1);
-  assert.doesNotMatch(markup, /SECRET_RECIPIENT|SECRET_CRAFTER|Передать мастеру|Можно попросить у|Вещь для/);
+  const uses = materialUses(markup);
+  const firstUse = uses.find(use => use.includes('>Final item 100</a>'));
+  const secondUse = uses.find(use => use.includes('>Final item 101</a>'));
+  assert.match(firstUse, /Передать:/);
+  assert.equal(occurrences(firstUse, 'href="#gear-SECRET_CRAFTER_A"'), 1);
+  assert.equal(occurrences(firstUse, 'href="#gear-SECRET_CRAFTER_B"'), 1);
+  assert.match(firstUse, /class="wc-or">или<\/span>/);
+  assert.match(secondUse, /href="#gear-SECRET_CRAFTER_A"/);
+  assert.doesNotMatch(secondUse, /SECRET_CRAFTER_B/);
+  assert.doesNotMatch(markup, /SECRET_RECIPIENT|Вещь для/);
   assert.doesNotMatch(markup, /class="wc-use-quantity">(?:4|6|7) шт\./);
-  assert.match(markup, /Количество на одну вещь/);
+  assert.equal(occurrences(markup, 'Количество на одну вещь'), 1);
+  assert.equal(occurrences(markup, 'Запасы неизвестны'), 1);
+});
+
+test('different final recipes and quantities retain their own destinations without a cross-product', () => {
+  const markup = panel([
+    material({targetId: 100, quantity: 2, maker: 'Maker A'}),
+    material({targetId: 100, quantity: 3, maker: 'Maker B'}),
+    material({targetId: 101, quantity: 2, maker: 'Maker C'})
+  ]).renderPanel(entry('helper'));
+  assert.equal(occurrences(markup, 'data-reagent-item="200"'), 1);
+  const uses = materialUses(markup);
+  assert.equal(uses.length, 3);
+  const expected = [
+    {item: 100, quantity: 2, maker: 'Maker A', absent: /Maker B|Maker C/},
+    {item: 100, quantity: 3, maker: 'Maker B', absent: /Maker A|Maker C/},
+    {item: 101, quantity: 2, maker: 'Maker C', absent: /Maker A|Maker B/}
+  ];
+  for (const row of expected) {
+    const use = uses.find(use => use.includes('>Final item ' + row.item + '</a>') &&
+      use.includes('class="wc-use-quantity">' + row.quantity + ' шт.</span>'));
+    assert.ok(use, 'expected a distinct item/quantity row');
+    assert.ok(use.includes('href="#gear-' + encodeURIComponent(row.maker) + '"'));
+    assert.doesNotMatch(use, row.absent);
+  }
+});
+
+test('compact reagent cards share one explanation and escape linked makers', () => {
+  const markup = panel([material({maker: 'Maker <A> & B'}), material({itemId: 201})]).renderPanel(entry('helper'));
+  assert.equal(occurrences(markup, 'data-reagent-item='), 2);
+  assert.equal(occurrences(markup, 'Количество на одну вещь'), 1);
+  assert.equal(occurrences(markup, 'Запасы неизвестны'), 1);
+  assert.match(markup, /href="#gear-Maker%20%3CA%3E%20%26%20B">Maker &lt;A&gt; &amp; B<\/a>/);
+  assert.doesNotMatch(markup, /wc-material-reason|wc-material-proof|wc-material-tag|Пригодится для изготовления/);
+});
+
+test('a reagent use without an actual final-item maker is omitted', () => {
+  const row = {...material(), makers: []};
+  assert.equal(panel([row]).renderPanel(entry('helper')), '');
 });
 
 test('the toggle filters demo uses before grouping, hides demo bags and keeps needs-check kits on both sides', () => {
-  const instance = panel([material(), material({targetId: 101, status: 'demo'}),
+  const instance = panel([material(), material({maker: 'DEMO_CRAFTER', status: 'demo'}), material({targetId: 101, status: 'demo'}),
     material({itemId: 201, targetId: 102, status: 'demo'})], utilities());
   const initial = instance.renderPanel(entry('helper'));
   assert.match(initial, /data-reagent-item="201"/);
   assert.match(initial, /data-utility-id="bag-demo"/);
+  assert.match(initial, /href="#gear-DEMO_CRAFTER">DEMO_CRAFTER<\/a><span class="wc-use-demo">Тестовый пример<\/span>/);
   instance.setShowUnverified(false);
   const filtered = instance.renderPanel(entry('helper'));
   assert.equal(occurrences(filtered, 'data-reagent-item="200"'), 1);
   assert.equal(occurrences(filtered, 'class="wc-material-use"'), 1);
-  assert.doesNotMatch(filtered, /data-reagent-item="201"|Final item 101|Final item 102|bag-demo|Small Silk Pack/);
+  assert.doesNotMatch(filtered, /data-reagent-item="201"|Final item 101|Final item 102|DEMO_CRAFTER|bag-demo|Small Silk Pack|Тестовый пример/);
   assert.match(filtered, /data-utility-id="kit-one"/);
   assert.match(filtered, /data-utility-evidence="needs-check"/);
   const received = instance.renderPanel(entry('utility-recipient'));
@@ -86,6 +135,7 @@ test('the toggle filters demo uses before grouping, hides demo bags and keeps ne
   const restored = instance.renderPanel(entry('helper'));
   assert.equal(occurrences(restored, 'data-reagent-item="200"'), 1);
   assert.match(restored, /data-utility-id="bag-demo"/);
+  assert.match(restored, /href="#gear-DEMO_CRAFTER"/);
 });
 
 test('adding reagent and utility sections retains the existing equipment recommendation', () => {
