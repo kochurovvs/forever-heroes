@@ -224,7 +224,7 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
     const r=help.r, demo=isDemo(help), check=help.evidence?.status==='needs-check';
     const bagOffer=help.type==='bag-offer', bag=help.type==='bag' || bagOffer;
     const people=bagOffer?'Может сшить по изученному рецепту':mode==='offer'?'Для '+personLink(help.h):'Изготовит '+alternatives(help.makers);
-    let benefit='',body='',evidence='';
+    let benefit='',body='',evidence='',kitSummary='';
     if (bagOffer) {
       benefit='<div class="wc-utility-benefit">'+r.capacity+' слотов</div>';
       body='<p class="wc-material-note">Пригодится вместо обычной сумки меньше '+r.capacity+' слотов.</p>';
@@ -234,8 +234,8 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
       body='<p class="wc-material-quantity">Заменить сумок: '+help.maxUsefulQuantity+' · <strong>+'+help.totalCapacityGain+' места всего</strong></p>'+
         '<p class="wc-material-note">Сумки такого же размера или больше не требуют замены.</p>';
     } else {
-      benefit='<p class="wc-material-caption">Характеристики накладки на одну вещь</p><div class="wc-utility-benefit">'+
-        Object.entries(help.perItemEffects).map(([stat,value])=>signed(value)+' '+html(utilityStats[stat]||stat)).join(' <span>·</span> ')+'</div>';
+      benefit='<p class="wc-kit-benefit"><span>На накладке:</span> '+
+        Object.entries(help.perItemEffects).map(([stat,value])=>signed(value)+' '+html(utilityStats[stat]||stat)).join(' · ')+'</p>';
       body=kitSelection(help.selection)+'<div class="wc-utility-targets" role="list">'+help.targets.map(target=>{
         let change='';
         if (target.previous) {
@@ -252,6 +252,10 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
         '<p class="wc-material-note">По одной накладке на вещь · максимум '+help.maxUsefulQuantity+'.</p>';
       const unreported=help.targets.some(target=>target.evidence==='not-reported' || (!target.evidence && !target.previous));
       const tradeoff=help.targets.some(target=>target.comparison==='tradeoff');
+      const notices=[tradeoff?'Есть потери при замене':'',unreported?'Проверьте текущие улучшения':''].filter(Boolean);
+      kitSummary='<p class="wc-kit-slots"><span>'+[...new Set(help.targets.map(target=>utilitySlots[target.slot]||target.slot))].map(html).join(' · ')+
+        '</span><strong>до '+html(help.maxUsefulQuantity)+' шт.</strong></p>'+
+        (!demo && notices.length?'<p class="wc-kit-notice wc-proof-check">'+html(notices.join(' · '))+'</p>':'');
       evidence='<div class="wc-material-proof">Изученный рецепт у мастера подтверждён.</div>'+
         (unreported?'<p class="wc-material-note wc-proof-check">На отмеченных вещах улучшение не указано. Применяйте накладку, только если постоянного улучшения действительно нет.</p>':'')+
         (tradeoff?'<p class="wc-material-note wc-proof-check">Замена с потерями подобрана по текущему развитию героя. Проверьте, подходит ли вам такой обмен характеристик.</p>':'');
@@ -261,7 +265,12 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
       '<p class="wc-material-note wc-proof-check">Размеры надетых сумок неизвестны — сравните со своими.</p>';
     else if (bag) evidence=check?'<div class="wc-material-proof wc-proof-check">Проверьте текущие сумки.</div>':
       '<div class="wc-material-proof">Рецепт и размер текущих сумок подтверждены</div>';
-    return '<li class="wc-material wc-utility'+(demo?' wc-material-demo':'')+'" data-utility-id="'+html(help.id)+'" data-utility-type="'+html(help.type)+'" data-utility-evidence="'+html(help.evidence.status)+'">'+
+    if (!bag) {
+      body=kitSummary+(demo?'<p class="wc-kit-notice wc-proof-check">Тестовый пример</p>':'')+
+        '<details class="wc-kit-details"><summary>Подробнее по вещам</summary>'+body+evidence+'</details>';
+      evidence='';
+    }
+    return '<li class="wc-material wc-utility'+(!bag?' wc-kit':'')+(demo?' wc-material-demo':'')+'" data-utility-id="'+html(help.id)+'" data-utility-type="'+html(help.type)+'" data-utility-evidence="'+html(help.evidence.status)+'">'+
       '<span class="wc-material-icon">'+icon(r.icon)+'</span><div class="wc-order"><div class="wc-material-title">'+recipeLink(r)+' <span class="wc-material-tag">'+(bag?'Сумка':'Накладка')+'</span></div>'+
       '<p class="wc-material-person">'+people+'</p>'+benefit+body+evidence+'</div></li>';
   }

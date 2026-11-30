@@ -157,7 +157,7 @@ test('a kit replacement shows its actual gains and losses separately from the fu
       {slot:'hand',item:{id:101,name:'Equipped gloves'},evidence:'not-reported',comparison:'needs-check',previous:null,
         changes:[{stat:'Spell Power',diff:2},{stat:'Armor',diff:16}]}]};
   const markup=panel([], [help]).renderPanel(entry('utility-recipient'));
-  assert.match(markup,/Характеристики накладки на одну вещь/);
+  assert.match(markup,/На накладке:/);
   assert.match(markup,/Вместо Medium Armor Kit:/);
   assert.match(markup,/wc-down">−2<\/span> выносливости/);
   assert.match(markup,/wc-up">\+2<\/span> силы заклинаний/);
