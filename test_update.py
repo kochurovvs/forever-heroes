@@ -51,6 +51,35 @@ class PublicationTests(unittest.TestCase):
     def test_success_publishes_new_snapshot(self):
         self.run_case(False)
 
+    def test_pages_rebuilds_dungeons_with_each_new_level_snapshot(self):
+        drowned = next(d for d in update.read_json(update.ROOT / 'dungeons/leveling.json') if d['id'] == 'drowned')
+        roster = {'region': 'eu', 'owners': {'Owner': ['Test Hero']}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / 'site/group-2/index.html'
+            (root / 'dungeons').mkdir()
+            (root / 'dungeons/catalog.json').write_text(json.dumps([drowned]))
+            (root / 'roster.json').write_text(json.dumps(roster))
+            (root / 'template.html').write_text('<style></style><main><header></header><h1>Heroes</h1>__DATA__</main><div id="hover-tip"></div>')
+            args = ['update.py', '--pages', '--output', str(output)]
+            with patch.object(update, 'ROOT', root), patch.object(sys, 'argv', args), \
+                 patch.object(update, 'collect') as profile, patch.object(update.quests, 'collect') as journals, \
+                 patch.object(update, 'update_icons', return_value={}):
+                for level, journal, visible in [(35, True, True), (41, True, False), (40, False, False),
+                                                (40, True, True), (None, True, False)]:
+                    with self.subTest(level=level, journal=journal):
+                        profile.return_value = {'name': 'Test Hero', 'owner': 'Owner', 'url': 'https://example.test',
+                                                'status': 'ok', 'character': {'class': {'name': 'Mage'}, 'level': level}}
+                        record = {'active': [], 'done': [], 'time': '2026-11-30T12:00:00+00:00'}
+                        journals.return_value = {'heroes': {'test-hero': record} if journal else {}}
+                        update.main()
+                        page = output.read_text()
+                        self.assertEqual('id="pick-drowned"' in page, visible)
+                        self.assertEqual('id="dg-report-drowned"' in page, visible)
+                        version = json.loads(output.with_suffix('.snapshot.json').read_text())['fetchedAt']
+                        self.assertIn(version, page)
+                        self.assertIn('index.snapshot.json', page)
+
     def test_duplicate_rejected(self):
         with self.assertRaises(ValueError):
             update.validate({'region': 'eu', 'owners': {'A': ['Test Hero'], 'B': ['test hero']}})

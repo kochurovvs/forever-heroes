@@ -12,12 +12,16 @@ from dungeons.view import ORIGINS, add_dungeons, member, quest_card
 
 
 class DungeonQuestsTest(unittest.TestCase):
-    hero = {'name':'Test Hero','owner':'Test','character':{'class':{'name':'Mage','slug':'mage'},'level':18}}
+    hero = {'name':'Test Hero','owner':'Test','status':'ok','character':{'class':{'name':'Mage','slug':'mage'},'level':18}}
     base = '<style></style><main><header></header><h1>Heroes</h1></main><div id="hover-tip"></div>'
 
     def roster(self, *levels):
         return [{**self.hero, 'name': f'Hero {i}', 'character': {**self.hero['character'], 'level': level}}
                 for i, level in enumerate(levels)]
+
+    def snapshot(self, heroes):
+        return {'heroes': {quests.character_key(h['name']): {'time': '2026-11-30T12:00:00+00:00',
+                           'done': [], 'active': []} for h in heroes}}
 
     def setUp(self):
         self.dungeon = {'id':'wc', 'levels':[15,25], 'quests':[
@@ -89,7 +93,8 @@ class DungeonQuestsTest(unittest.TestCase):
     def test_all_dungeons_have_levels_and_working_tabs(self):
         catalog = json.loads((Path(__file__).parent/'dungeons/catalog.json').read_text())
         self.assertEqual({d['id'] for d in catalog if d['planned']}, {'sfk','bfd'})
-        html = add_dungeons(self.base,self.roster(18, 25),catalog,{})
+        heroes = self.roster(18, 25)
+        html = add_dungeons(self.base, heroes, catalog, self.snapshot(heroes))
         self.assertIn('id="pick-sfk" aria-controls="dg-report-sfk" checked', html)
         self.assertIn('Blackfathom Deeps',html)
         self.assertNotIn('__DG_', html)
@@ -108,7 +113,8 @@ class DungeonQuestsTest(unittest.TestCase):
         self.assertEqual(rfd['levels'], [37, 46])
         for levels, visible in [((36, 47, None), False), ((36, 37, 47), True), ((46,), True)]:
             with self.subTest(levels=levels):
-                page = add_dungeons(self.base, self.roster(*levels), [*catalog, rfd], {})
+                heroes = self.roster(*levels)
+                page = add_dungeons(self.base, heroes, [*catalog, rfd], self.snapshot(heroes))
                 for marker in ['id="pick-rfd"', 'for="pick-rfd"', 'id="dg-report-rfd"']:
                     self.assertEqual(marker in page, visible)
                 self.assertNotIn('id="pick-sfk"', page)
@@ -122,18 +128,39 @@ class DungeonQuestsTest(unittest.TestCase):
         for heroes in ([], self.roster(None), [{**self.hero, 'character': None}]):
             page = add_dungeons(self.base, heroes, [rfd], {})
             self.assertNotIn('id="pick-rfd"', page)
-            self.assertIn('Пока нет данных об уровнях', page)
+            self.assertIn('Пока нет героев с подтверждённым уровнем', page)
 
-    def test_level_fit_uses_inclusive_bounds_even_without_a_journal(self):
+    def test_level_fit_uses_inclusive_bounds(self):
         for level, state, label in [(12, 'below', '−3'), (15, 'within', '✓'),
                                     (20, 'within', '✓'), (25, 'within', '✓'),
                                     (27, 'above', '+2'), (None, 'unknown', '—')]:
             with self.subTest(level=level):
                 hero = {**self.hero, 'character': {**self.hero['character'], 'level': level}}
-                _, html = member(self.dungeon, hero, None)
+                record = self.snapshot([hero])['heroes']['test-hero']
+                _, html = member(self.dungeon, hero, record)
                 summary = html.split('</summary>', 1)[0]
                 self.assertIn(f'class="dg-level-fit {state}"', summary)
                 self.assertTrue(summary.endswith(f'>{label}</button></span>'))
+
+    def test_unknown_hero_cannot_make_drowned_city_visible(self):
+        catalog = json.loads((Path(__file__).parent/'dungeons/leveling.json').read_text())
+        drowned = next(d for d in catalog if d['id'] == 'drowned')
+        heroes = self.roster(32, 38, 48)
+        candidate = heroes[1]
+        for change, has_journal in [({}, False), ({'stale': True}, True), ({'status': 'HTTP 503'}, True),
+                                    ({'character': {'level': 38}}, True),
+                                    *[({'character': {**candidate['character'], 'level': value}}, True)
+                                      for value in (None, '38', 38.5, True, 0)]]:
+            with self.subTest(change=change, has_journal=has_journal):
+                group = [heroes[0], {**candidate, **change}, heroes[2]]
+                snapshot = self.snapshot(group if has_journal else [group[0], group[2]])
+                page = add_dungeons(self.base, group, [drowned], snapshot)
+                self.assertNotIn('id="pick-drowned"', page)
+                record = snapshot['heroes'].get('hero-1')
+                score, row = member(drowned, group[1], record)
+                self.assertEqual(score, -1)
+                self.assertIn('class="dg-level-fit unknown"', row)
+                self.assertNotIn('class="dg-level-fit within"', row)
 
     def test_routes_start_at_first_prerequisite_and_have_zone_maps(self):
         root = Path(__file__).parent / 'dungeons'

@@ -49,6 +49,48 @@ function selectExample() {
 selectExample();
 window.addEventListener('hashchange',selectExample);
 
+function watchDungeonUpdates() {
+  if (!DATA.snapshotUrl || !['http:', 'https:'].includes(location.protocol)) return;
+  const url = new URL(location.href);
+  const fromUpdate = url.searchParams.has('rosterSnapshot');
+  if (fromUpdate) {
+    const selected = document.getElementById(url.searchParams.get('dungeon'));
+    if (selected?.matches('.dg-radio')) selected.checked = true;
+    url.searchParams.delete('dungeon');
+    url.searchParams.delete('rosterSnapshot');
+    history.replaceState(history.state, '', url);
+  }
+
+  let checking = false;
+  const viewingDungeons = () => !document.hidden && location.hash === '#dungeons';
+  async function check() {
+    if (checking || !viewingDungeons()) return;
+    checking = true;
+    try {
+      const versionUrl = new URL(DATA.snapshotUrl, location.href);
+      versionUrl.searchParams.set('minute', String(Math.floor(Date.now() / 60000)));
+      const response = await fetch(versionUrl, {cache: 'no-store'});
+      if (!response.ok) return;
+      const {fetchedAt} = await response.json();
+      if (!(Date.parse(fetchedAt) > Date.parse(DATA.fetchedAt)) || !viewingDungeons()) return;
+      const next = new URL(location.href);
+      next.searchParams.set('rosterSnapshot', fetchedAt);
+      const selected = document.querySelector('.dg-radio:checked');
+      if (selected) next.searchParams.set('dungeon', selected.id);
+      location.replace(next);
+    } catch {
+      // Keep the last published page available if the network is offline.
+    } finally {
+      checking = false;
+    }
+  }
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('hashchange', check);
+  window.setInterval(check, 60000);
+  if (!fromUpdate) check();
+}
+watchDungeonUpdates();
+
 document.addEventListener('click', event => {
   const link = event.target.closest('.wc-person-link');
   if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && link.hash === location.hash) {

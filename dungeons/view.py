@@ -123,11 +123,20 @@ def quest_groups(quests, level=None, progress=None):
     return ''.join(groups)
 
 
+def dungeon_level(hero, record):
+    character = hero.get('character') or {}
+    level = character.get('level')
+    if (record is None or hero.get('status') != 'ok' or hero.get('stale')
+            or not (character.get('class') or {}).get('name') or type(level) is not int or level < 1):
+        return None
+    return level
+
+
 def level_fit(level, levels):
     low, high = levels
     if level is None:
         state, label = 'unknown', '—'
-        tip = 'Уровень героя неизвестен.'
+        tip = 'Недостаточно данных, чтобы учесть героя для этого подземелья.'
     else:
         if level < low:
             state, label = 'below', f'−{low - level}'
@@ -145,14 +154,16 @@ def level_fit(level, levels):
 def member(dungeon, hero, record):
     character = hero.get('character') or {}
     cls = character.get('class') or {}
-    level = character.get('level')
+    level = dungeon_level(hero, record)
     available = [q for q in dungeon['quests'] if applies(q, character)]
     key = character_key(hero['name'])
     ratio, kind, amount, status = -1, 'unknown', '—', 'Нет данных'
     blocked = ''
     score_tip = 'Для этого героя нет снимка квестов. Готовность неизвестна.'
-    if record is None or not cls.get('name'):
-        detail = '<p>Нет снимка Battle.net для этого героя.</p>'
+    if level is None:
+        score_tip = ('Нет снимка квестов Battle.net для этого героя.' if record is None
+                     else 'В текущем снимке оружейной нет подтверждённого уровня или класса героя.')
+        detail = f'<p>{score_tip}</p>'
     elif not available:
         status = 'Нет заданий'
         score_tip = 'Для этого героя в каталоге подземелья нет подходящих заданий.'
@@ -224,10 +235,10 @@ def report(d, heroes, records):
 
 
 def add_dungeons(page, heroes, catalog, snapshot):
-    levels = {(h.get('character') or {}).get('level') for h in heroes}
+    records = snapshot.get('heroes', {})
+    levels = {dungeon_level(h, records.get(character_key(h['name']))) for h in heroes}
     levels.discard(None)
     catalog = [d for d in catalog if any(d['levels'][0] <= level <= d['levels'][1] for level in levels)]
-    records = snapshot.get('heroes', {})
     times = [r['time'] for r in records.values()]
     when = stamp(max(times)) if times else 'нет снимка'
     ids = [d['id'] for d in catalog]
@@ -247,7 +258,7 @@ def add_dungeons(page, heroes, catalog, snapshot):
                    + ''.join(report(d,heroes,records) for d in catalog))
     else:
         content = ('<p>Для текущих уровней героев в каталоге нет подходящих подземелий.</p>' if levels
-                   else '<p>Пока нет данных об уровнях героев группы.</p>')
+                   else '<p>Пока нет героев с подтверждённым уровнем и данными о квестах.</p>')
     css = (HERE/'styles.css').read_text(encoding='utf-8')
     selectors = {
         '__DG_SELECTED__': '#pick-{id}:checked~.dg-switch [for="pick-{id}"]',

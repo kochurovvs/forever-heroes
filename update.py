@@ -362,12 +362,16 @@ def main():
                     .replace('__CRAFT_VIEW__', (ROOT/'armory/craft/panel.js').read_text(encoding='utf-8'))
                     .replace('__EQUIPMENT_VIEW__', (ROOT/'armory/equipment.js').read_text(encoding='utf-8'))
                     .replace('__DUNGEON_INTERACTIONS__', (ROOT/'dungeons/interactions.js').read_text(encoding='utf-8')))
+    if args.pages and data['fetchedAt']:
+        data['snapshotUrl'] = args.output.with_suffix('.snapshot.json').name
     html = render_dashboard(template, data, icons)
     html = html.replace('WoW Forever · EU', 'WoW Forever · ' + config['region'].upper())
     html = add_dungeons(html, heroes, catalog, snapshot)
     if args.pages:
         html = split_resources(html, directory)
     atomic_write(args.output, html)
+    if 'snapshotUrl' in data:
+        atomic_write(args.output.parent / data['snapshotUrl'], json.dumps({'fetchedAt': data['fetchedAt']}))
     if not args.offline:
         atomic_write(quest_cache, json.dumps(snapshot, ensure_ascii=False))
         atomic_write(cache_file, json.dumps(data, ensure_ascii=False, indent=2))
