@@ -1,0 +1,46 @@
+name: Compare Forever profile spellings
+on:
+  push:
+    branches: [diagnostics/compare-cyrillic-spellings]
+    paths: [.github/workflows/compare-profile-spellings.yml]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+      - name: Compare official profile and quest responses
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json
+          from urllib.error import HTTPError
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+          from dungeons.quests import access_token
+
+          token = access_token()
+          for spelling, slug in [('control', 'тара-нтайка'),
+                                 ('е', 'дубленка-качественная'),
+                                 ('ё', 'дублёнка-качественная')]:
+              for path in ['', '/quests', '/quests/completed', '/professions']:
+                  url = 'https://eu.api.blizzard.com/profile/wow/character/' + quote(slug) + path
+                  req = Request(url + '?namespace=profile-forever-eu&locale=en_GB',
+                                headers={'Authorization': 'Bearer ' + token})
+                  try:
+                      with urlopen(req, timeout=15) as response:
+                          data = json.load(response)
+                          detail = ''
+                          if not path:
+                              detail = f"profile id={data.get('id')} level={data.get('level')}"
+                          elif path in ('/quests', '/quests/completed'):
+                              entries = data.get('in_progress' if path == '/quests' else 'quests')
+                              detail = f"entries={len(entries)}" if isinstance(entries, list) else "unknown format"
+                          print(spelling, path or '/profile', response.status, detail, flush=True)
+                  except HTTPError as error:
+                      print(spelling, path or '/profile', error.code, flush=True)
+          PY
