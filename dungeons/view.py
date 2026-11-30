@@ -123,20 +123,23 @@ def quest_groups(quests, level=None, progress=None):
     return ''.join(groups)
 
 
-def dungeon_level(hero, record):
+def dungeon_level(hero):
     character = hero.get('character') or {}
     level = character.get('level')
-    if (record is None or hero.get('status') != 'ok' or hero.get('stale')
+    if (hero.get('status') != 'ok' or hero.get('stale')
             or not (character.get('class') or {}).get('name') or type(level) is not int or level < 1):
         return None
     return level
 
 
-def level_fit(level, levels):
+def level_fit(level, levels, has_journal):
     low, high = levels
     if level is None:
         state, label = 'unknown', '—'
         tip = 'Недостаточно данных, чтобы учесть героя для этого подземелья.'
+    elif not has_journal:
+        state, label = 'unknown', f'{level} ур.'
+        tip = f'Герой {level} ур. · Диапазон данжа {low}–{high} ур. Журнал квестов недоступен.'
     else:
         if level < low:
             state, label = 'below', f'−{low - level}'
@@ -154,15 +157,17 @@ def level_fit(level, levels):
 def member(dungeon, hero, record):
     character = hero.get('character') or {}
     cls = character.get('class') or {}
-    level = dungeon_level(hero, record)
+    level = dungeon_level(hero)
     available = [q for q in dungeon['quests'] if applies(q, character)]
     key = character_key(hero['name'])
     ratio, kind, amount, status = -1, 'unknown', '—', 'Нет данных'
     blocked = ''
-    score_tip = 'Для этого героя нет снимка квестов. Готовность неизвестна.'
-    if level is None:
-        score_tip = ('Нет снимка квестов Battle.net для этого героя.' if record is None
-                     else 'В текущем снимке оружейной нет подтверждённого уровня или класса героя.')
+    if record is None:
+        status = 'Нет журнала'
+        score_tip = 'Нет снимка квестов Battle.net для этого героя. Готовность по квестам неизвестна.'
+        detail = f'<p>{score_tip}</p>'
+    elif level is None:
+        score_tip = 'В текущем снимке оружейной нет подтверждённого уровня или класса героя.'
         detail = f'<p>{score_tip}</p>'
     elif not available:
         status = 'Нет заданий'
@@ -204,7 +209,7 @@ def member(dungeon, hero, record):
     level_label = metric(f'{level} ур.', 'Уровень героя по снимку оружейной.') if level is not None else '—'
     amount = metric(amount, score_tip)
     body = f'''<details class="dg-member is-{kind}" name="members-{dungeon["id"]}" data-member="{escape(key,quote=True)}">
-<summary class="dg-line"><span class="dg-person"><i class="dg-dot class-{char_class}" aria-hidden="true"></i><span class="dg-name">{name}</span><small class="dg-owner">{owner}</small></span><span class="dg-score"><i class="dg-bar" aria-hidden="true"><i style="width:{max(0,ratio)*100:.2f}%"></i></i><b>{amount}</b></span><span class="dg-state">{status}{blocked}</span>{level_fit(level, dungeon['levels'])}</summary>
+<summary class="dg-line"><span class="dg-person"><i class="dg-dot class-{char_class}" aria-hidden="true"></i><span class="dg-name">{name}</span><small class="dg-owner">{owner}</small></span><span class="dg-score"><i class="dg-bar" aria-hidden="true"><i style="width:{max(0,ratio)*100:.2f}%"></i></i><b>{amount}</b></span><span class="dg-state">{status}{blocked}</span>{level_fit(level, dungeon['levels'], record is not None)}</summary>
 <div class="dg-body"><div class="dg-profile">{owner} · {escape(cls.get("name","—"))} · {level_label}</div>{detail}</div></details>'''
     return ratio, body
 
@@ -236,7 +241,7 @@ def report(d, heroes, records):
 
 def add_dungeons(page, heroes, catalog, snapshot):
     records = snapshot.get('heroes', {})
-    levels = {dungeon_level(h, records.get(character_key(h['name']))) for h in heroes}
+    levels = {dungeon_level(h) for h in heroes if records.get(character_key(h['name'])) is not None}
     levels.discard(None)
     catalog = [d for d in catalog if any(d['levels'][0] <= level <= d['levels'][1] for level in levels)]
     times = [r['time'] for r in records.values()]
