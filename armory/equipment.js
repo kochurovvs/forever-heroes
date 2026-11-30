@@ -2,6 +2,63 @@ const leftSlots = [['head','Head'],['neck','Neck'],['shoulder','Shoulders'],['ba
 const rightSlots = [['hand','Hands'],['waist','Waist'],['leg','Legs'],['foot','Feet'],['leftFinger','Ring 1'],['rightFinger','Ring 2'],['leftTrinket','Trinket 1'],['rightTrinket','Trinket 2']];
 const weaponSlots = [['weapon','Main Hand'],['offhand','Off Hand'],['ranged','Ranged']];
 
+function itemTipLine(text, className = '') {
+  return text ? '<div class="' + className + '">' + esc(text) + '</div>' : '';
+}
+
+function itemTipRow(left, right) {
+  return '<div class="item-tip-row"><span>' + esc(left) + '</span><span>' + esc(right) + '</span></div>';
+}
+
+function sellPrice(price) {
+  if (!Number.isSafeInteger(price?.value) || price.value <= 0) return '';
+  const copper = price.value;
+  const coins = [['gold', Math.floor(copper / 10000)], ['silver', Math.floor(copper / 100) % 100], ['copper', copper % 100]];
+  return '<div class="item-tip-price">Sell Price: ' + coins.filter(([,count]) => count).map(([metal,count]) =>
+    '<span class="item-tip-coin">' + count + '<i class="coin-' + metal + '" aria-hidden="true"></i><span class="sr">' + metal + '</span></span>'
+  ).join(' ') + '</div>';
+}
+
+function equippedTooltip(item, slot) {
+  const valueText = (field, format) => field?.display_string || (Number.isFinite(field?.value) ? format(field.value) : '');
+  const weapon = item.weapon;
+  const damage = weapon?.damage;
+  const damageText = damage?.display_string || (Number.isFinite(damage?.min_value) && Number.isFinite(damage?.max_value)
+    ? damage.min_value + ' - ' + damage.max_value + ' Damage' : '');
+  const speed = valueText(weapon?.attack_speed, value => 'Speed ' + (value / 1000).toFixed(2));
+  const lines = [
+    '<div class="item-tip-name" data-quality="' + esc(item.quality?.type) + '">' + esc(item.name) + '</div>',
+    itemTipLine(valueText(item.level, n => 'Item Level ' + n)),
+    itemTipLine(item.binding?.name),
+    itemTipLine(item.unique_equipped),
+    itemTipRow(item.inventory_type?.name || slot, item.is_subclass_hidden ? '' : item.item_subclass?.name),
+    damageText || speed ? itemTipRow(damageText, speed) : '',
+    itemTipLine(valueText(weapon?.dps, n => '(' + n.toFixed(1) + ' damage per second)')),
+    itemTipLine(valueText(item.armor, n => n + ' Armor')),
+    itemTipLine(valueText(item.shield_block, n => n + ' Block'))
+  ];
+  for (const stat of item.stats || []) {
+    const name = stat.type?.name || fieldLabels.get(stat.type?.type?.replaceAll('_', ''));
+    const value = Number.isFinite(stat.value) && name ? (stat.value > 0 ? '+' : '') + stat.value + ' ' + name : '';
+    const rgb = stat.display?.color;
+    const color = rgb && [rgb.r, rgb.g, rgb.b].every(v => Number.isInteger(v) && v >= 0 && v <= 255)
+      ? 'rgb(' + [rgb.r,rgb.g,rgb.b].join(',') + ')' : (stat.is_equip_bonus ? '#1eff00' : 'inherit');
+    const text = stat.display?.display_string || value;
+    if (text) lines.push('<div style="color:' + color + '">' + esc(text) + '</div>');
+  }
+  for (const enchant of item.enchantments || []) lines.push(itemTipLine(enchant.display_string, 'item-tip-bonus'));
+  for (const spell of item.spells || []) lines.push(itemTipLine(spell.description, 'item-tip-bonus'));
+  const requirements = item.requirements || {};
+  const footer = [
+    itemTipLine(item.durability?.display_string),
+    itemTipLine(requirements.playable_classes?.display_string),
+    itemTipLine(valueText(requirements.level, n => 'Requires Level ' + n)),
+    sellPrice(item.sell_price)
+  ].join('');
+  return '<template class="item-tip"><div class="wow-item">' +
+    lines.join('') + (footer ? '<div class="item-tip-footer">' + footer + '</div>' : '') + '</div></template>';
+}
+
 function renderSlot(gear, [key, label]) {
   const item = gear[key];
   const filled = Boolean(item?.name);
@@ -9,11 +66,11 @@ function renderSlot(gear, [key, label]) {
   const asset = item?.media?.content?.assets?.find(a => a.key === 'icon')?.value;
   const iconUrl = filled ? (armoryAssets.icons[asset] || asset) : armoryAssets.slots[key];
   const icon = typeof iconUrl === 'string' && /^(https:\/\/|data:image\/|assets\/)/.test(iconUrl) ? '<img src="'+esc(iconUrl)+'" alt="">' : '';
-  const level = item?.level?.value;
   const caption = filled ? item.name : 'Пусто';
-  const tip = filled ? ['Сейчас надето', item.name, label + (Number.isFinite(level) ? ' · Item level '+level : ''), itemTooltip(item)].join('\n') : label+' · Пустой слот';
+  const tip = filled ? item.name : label+' · Пустой слот';
   return '<button type="button" class="paper-slot '+(filled?'occupied':'vacant')+'" style="--quality:'+color+'" data-tip="'+esc(tip)+'" aria-label="'+esc(label+' · '+caption)+'">'+
-    '<span class="slot-icon">'+icon+'</span><span class="slot-copy"><small>'+esc(label)+'</small><span>'+esc(caption)+'</span></span></button>';
+    '<span class="slot-icon">'+icon+'</span><span class="slot-copy"><small>'+esc(label)+'</small><span>'+esc(caption)+'</span></span></button>'+
+    (filled ? equippedTooltip(item, label) : '');
 }
 
 function details(h) {

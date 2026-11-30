@@ -128,9 +128,9 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
   function detailsMarkup(m,full) {
     const raw=m.changes.map(c=>({label:c.stat,value:c.diff,unit:chances.has(c.stat)?' п.п.':''}));
     const line=(label,value)=>'<div class="wc-line"><span class="wc-heading">'+label+'</span> '+value+'</div>';
-    const title=full?'<span class="wc-tip-label">Сейчас надето · '+html(slots[m.r.slot])+'</span>'+
-      '<span class="wc-tip-equipped">'+html(m.old?.name||'Пустой слот')+'</span>'+
-      '<span class="wc-tip-label wc-tip-suggestion">Рекомендуемая замена</span>'+itemTitle(m):'';
+    const title=full?'<div class="item-tip-name" data-quality="'+html(String(m.r.quality||'').toUpperCase())+'">'+html(m.r.name)+'</div>'+
+      '<div class="wc-tip-label">Рекомендуемая замена · '+html(slots[m.r.slot])+'</div>'+verdictText(verdictFor(m))+
+      '<div class="wc-tip-current"><span class="wc-tip-label">Сейчас надето</span> '+html(m.old?.name||'Пустой слот')+'</div>':'';
     return title+'<div class="wc-why">'+html(m.why)+'</div>'+
       (full?line('На предмете ·',deltas(raw)):'')+
       (m.effects.length?line('На герое ·',deltas(m.effects)):(!full?line('На предмете ·',deltas(raw)):''))+
@@ -149,7 +149,7 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
       const label='Рекомендуемая замена · '+m.r.name+' · '+slots[slot]+' · '+verdict.text;
       button='<button type="button" class="wc-candidate '+verdictClass(verdict)+'" style="--quality:'+quality+'" data-tip="'+html(label)+'" aria-label="'+html(label)+'">'+
         '<span class="slot-icon">'+icon(m.r.icon)+'</span>'+
-        badge(verdict)+'</button><template class="wc-tip">'+detailsMarkup(m,true)+'</template>';
+        badge(verdict)+'</button><template class="wc-tip"><div class="wow-item wow-comparison">'+detailsMarkup(m,true)+'</div></template>';
     }
     return '<div class="wc-slot-pair">'+equipped+button+'</div>';
   }

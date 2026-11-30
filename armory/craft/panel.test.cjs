@@ -200,8 +200,18 @@ test('empty optional lists preserve production equipment panels, badges and slot
   for (const key of ['helper', 'gear-recipient', 'unrelated']) {
     assert.equal(current.renderPanel(entry(key)), baseline.renderPanel(entry(key)));
     assert.equal(current.renderColorKey(key), baseline.renderColorKey(key));
-    assert.equal(current.renderSlotPair(key, 'chest', '<span>Existing icon</span>'),
-      baseline.renderSlotPair(key, 'chest', '<span>Existing icon</span>'));
+    const equipped = '<span>Existing icon</span>';
+    const pair = current.renderSlotPair(key, 'chest', equipped);
+    if (key === 'gear-recipient') {
+      assert.ok(pair.includes(equipped));
+      assert.match(pair, /class="wc-candidate /);
+      assert.match(pair, /class="item-tip-name" data-quality="COMMON">Original equipment recommendation</);
+      assert.match(pair, /Сейчас надето<\/span> Old vest/);
+      assert.match(pair, /Мастер ·<\/span> Helper/);
+      assert.match(pair, /Useful stat gain\./);
+    } else {
+      assert.equal(pair, equipped);
+    }
   }
   assert.strictEqual(current.best('gear-recipient'), match);
 });

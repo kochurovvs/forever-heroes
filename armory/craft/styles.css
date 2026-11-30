@@ -59,8 +59,8 @@
 .wc-key-entry:focus-visible {outline:1px solid currentColor;outline-offset:2px}
 .wc-key-entry .wc-badge {position:static;flex:none}
 .wc-tip-label {font:550 .72rem/1.3 system-ui,sans-serif;color:#c3b9a5;display:block;margin:0 0 2px}
-.wc-tip-equipped {color:#e6d7b8;font-weight:600;overflow-wrap:anywhere}
-.wc-tip-suggestion {border-top:1px solid #4e463a;margin-top:7px;padding-top:7px}
+.wc-tip-current {border-top:1px solid #49494c;margin:6px 0 3px;padding-top:6px}
+.wc-tip-current .wc-tip-label {display:inline}
 @media(max-width:700px){
   .wc-badge {width:12px;height:12px}
   .wc-badge .wc-glyph {width:10px;height:10px}

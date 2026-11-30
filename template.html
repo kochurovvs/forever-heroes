@@ -655,6 +655,38 @@ __SNAPSHOT_ICON_STYLES__
 }
 @media(max-width:360px){ #snapshot-roster .paper tbody .who{padding-bottom:47px}}
 __CRAFT_STYLES__
+#hover-tip:has(.wow-item) {
+  width:max-content;max-width:min(365px,calc(100vw - 12px));
+  max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;
+  padding:22px 24px;border:1px solid #656565;border-radius:5px;
+  background:rgba(15,15,16,.92);color:#fff;
+  box-shadow:inset 0 1px 0 #ffffff18,0 0 0 1px #080808,0 4px 14px #0009;
+  white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 1px #000;
+  font:400 16px/1.56 system-ui,sans-serif;letter-spacing:normal
+}
+#hover-tip.scrollable-tip {pointer-events:auto;overscroll-behavior:contain}
+.item-tip-name {color:var(--item-color,#fff);font-size:19px;line-height:1.32}
+.item-tip-name[data-quality="POOR"] {--item-color:#9d9d9d}
+.item-tip-name[data-quality="UNCOMMON"] {--item-color:#1eff00}
+.item-tip-name[data-quality="RARE"] {--item-color:#0070dd}
+.item-tip-name[data-quality="EPIC"] {--item-color:#a335ee}
+.item-tip-name[data-quality="LEGENDARY"] {--item-color:#ff8000}
+.item-tip-name[data-quality="ARTIFACT"] {--item-color:#e6cc80}
+.item-tip-name[data-quality="HEIRLOOM"] {--item-color:#00ccff}
+.item-tip-row {display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.item-tip-row > :last-child {text-align:right}
+.item-tip-footer {margin-top:12px}
+.item-tip-bonus {color:#1eff00}
+.item-tip-coin {display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.item-tip-coin i {width:12px;height:12px;border-radius:50%;background:radial-gradient(ellipse at 38% 34%,var(--shine) 8%,transparent 36%),radial-gradient(circle at 43% 39%,var(--metal) 40%,#342d24 82%);box-shadow:inset 0 0 0 1px #ffffff38}
+.coin-gold {--shine:#fff1a0;--metal:#d69b24}
+.coin-silver {--shine:#fff;--metal:#9fabb5}
+.coin-copper {--shine:#ffc6a1;--metal:#ba6d42}
+.item-tip-coin .sr {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#hover-tip:has(.wow-comparison) {padding:14px 18px;font-size:14px;max-width:min(390px,calc(100vw - 12px))}
+@media(max-width:360px){
+  #hover-tip:has(.wow-item) {padding:14px 16px}
+}
 __GROUP_STYLES__
 </style>
 <div class="shell">
@@ -907,31 +939,6 @@ function statValue(v) {
 }
 const qualityColors = {POOR:'#aaa', COMMON:'#eee', UNCOMMON:'#78dc56', RARE:'#67acff',
   EPIC:'#c491ff', LEGENDARY:'#ffad54', ARTIFACT:'#e9cd89', HEIRLOOM:'#94d9df'};
-const itemStatNames = fieldLabels;
-function itemTooltip(item) {
-  const lines = [];
-  if (Number.isFinite(item.armor?.value)) lines.push('Armor: ' + item.armor.value);
-  const weapon = item.weapon;
-  if (weapon?.damage?.display_string) {
-    const {min_value, max_value, display_string} = weapon.damage;
-    lines.push(Number.isFinite(min_value) && Number.isFinite(max_value) ?
-      'Damage: ' + min_value + '–' + max_value : display_string);
-  }
-  if (Number.isFinite(weapon?.attack_speed?.value)) lines.push('Speed: ' + decimal.format(weapon.attack_speed.value / 1000) + ' s');
-  if (Number.isFinite(weapon?.dps?.value)) lines.push('Damage per Second: ' + decimal.format(weapon.dps.value));
-  for (const stat of item.stats || []) {
-    const label = itemStatNames.get(stat.type?.type?.replaceAll('_', '')) || stat.type?.name;
-    if (label && Number.isFinite(stat.value)) lines.push(label + ': ' + (stat.value > 0 ? '+' : '') + stat.value);
-    else if (stat.display?.display_string) lines.push(stat.display.display_string);
-  }
-  for (const enchant of item.enchantments || []) {
-    if (enchant.display_string) lines.push(enchant.display_string);
-  }
-  for (const effect of item.spells || []) {
-    if (effect.description) lines.push(effect.description);
-  }
-  return lines.length ? lines.join('\n') : 'В оружейной нет характеристик для этого предмета.';
-}
 __CRAFT_VIEW__
 const guildCraft=createGuildCraft(DATA.craft || [],armoryAssets,esc,DATA.reagentHelp || [],DATA.utilityHelp || []);
 __EQUIPMENT_VIEW__
@@ -1151,17 +1158,29 @@ function showTooltip(anchor) {
   hideTooltip();
   tipAnchor = anchor;
   const detail = anchor.nextElementSibling;
-  if (detail instanceof HTMLTemplateElement && detail.classList.contains('wc-tip')) {
+  if (detail instanceof HTMLTemplateElement && detail.matches('.wc-tip, .item-tip')) {
     tip.replaceChildren(detail.content.cloneNode(true));
   } else {
     tip.textContent = anchor.dataset.tip;
   }
   anchor.setAttribute('aria-describedby', tip.id);
   tip.hidden = false;
+  tip.scrollTop = 0;
   const rect = anchor.getBoundingClientRect();
-  const left = Math.max(6, Math.min(rect.left, window.innerWidth - tip.offsetWidth - 6));
-  const top = rect.bottom + tip.offsetHeight + 12 <= window.innerHeight ?
-    rect.bottom + 6 : Math.max(6, rect.top - tip.offsetHeight - 6);
+  const gap = 6;
+  const maxLeft = window.innerWidth - tip.offsetWidth - gap;
+  const maxTop = window.innerHeight - tip.offsetHeight - gap;
+  let left = Math.max(gap, Math.min(rect.left, maxLeft));
+  let top = rect.bottom + gap;
+  if (top > maxTop) {
+    top = rect.top - tip.offsetHeight - gap;
+    if (top < gap) {
+      if (rect.right + gap <= maxLeft) left = rect.right + gap;
+      else if (rect.left - tip.offsetWidth - gap >= gap) left = rect.left - tip.offsetWidth - gap;
+      top = Math.max(gap, Math.min(rect.top, maxTop));
+    }
+  }
+  tip.classList.toggle('scrollable-tip', tip.scrollHeight > tip.clientHeight);
   tip.style.left = left + 'px';
   tip.style.top = top + 'px';
 }
@@ -1171,16 +1190,25 @@ for (const event of ['pointerover', 'focusin']) {
 }
 for (const event of ['pointerout', 'focusout']) {
   rows.addEventListener(event, e => {
-    if (tipAnchor && !tipAnchor.contains(e.relatedTarget)) hideTooltip();
+    if (tipAnchor && !tipAnchor.contains(e.relatedTarget) && !tip.contains(e.relatedTarget)) hideTooltip();
   });
 }
 document.addEventListener('click', e => {
   const anchor = e.target.closest('[data-tip]');
   if (anchor) showTooltip(anchor);
-  else hideTooltip();
+  else if (!tip.contains(e.target)) hideTooltip();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTooltip(); });
-window.addEventListener('scroll', hideTooltip, true);
+tip.addEventListener('pointerleave', e => {
+  if (e.pointerType === 'mouse' && !tipAnchor?.contains(e.relatedTarget)) hideTooltip();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') hideTooltip();
+  else if (e.target === tipAnchor && tip.classList.contains('scrollable-tip') && ['ArrowDown','ArrowUp'].includes(e.key)) {
+    e.preventDefault();
+    tip.scrollTop += e.key === 'ArrowDown' ? 40 : -40;
+  }
+});
+window.addEventListener('scroll', e => { if (!tip.contains(e.target)) hideTooltip(); }, true);
 window.addEventListener('resize', hideTooltip);
 $('#compact').addEventListener('change', () => {hideTooltip(); drawComparison(true)});
 for(const id of ['search','owner','profession'])$('#'+id).addEventListener(id==='search'?'input':'change',render);$('#expand').onclick=()=>{const close=visible.every(i=>opened.has(i));visible.forEach(i=>close?opened.delete(i):opened.add(i));render()};render();
