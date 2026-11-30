@@ -210,5 +210,20 @@ class DungeonQuestsTest(unittest.TestCase):
                 self.run_collection(payload,[])
             self.assertEqual(self.run_collection(payload,[],True),{})
 
+    def test_missing_journal_still_shows_confirmed_armory_level(self):
+        heroes = self.roster(30, 29)
+        catalog = json.loads((Path(__file__).parent/'dungeons/catalog.json').read_text())
+        dungeon = next(d for d in catalog if d['levels'][0] <= 29 <= 30 <= d['levels'][1])
+        page = add_dungeons(self.base, heroes, [dungeon], self.snapshot(heroes[1:]))
+        row = page.split('data-member="hero-0">', 1)[1].split('</details>', 1)[0]
+        summary, detail = row.split('</summary>', 1)
+        self.assertIn('>30 ур.</button>', summary)
+        self.assertIn('>30 ур.</button>', detail)
+        self.assertIn('Нет журнала', summary)
+        self.assertNotIn('Взять', row)
+        self.assertNotIn('class="dg-level-fit within"', row)
+        page = add_dungeons(self.base, heroes, [dungeon], {})
+        self.assertNotIn(f'id="pick-{dungeon["id"]}"', page)
+
 if __name__ == '__main__':
     unittest.main()
