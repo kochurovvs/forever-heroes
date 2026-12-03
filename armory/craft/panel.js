@@ -251,7 +251,8 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
         } else {
           change='<p class="wc-kit-status wc-proof-check">Проверить текущее улучшение в игре.</p>';
         }
-        return '<div role="listitem"><div><span>'+html(utilitySlots[target.slot]||target.slot)+'</span> '+html(target.item.name)+'</div>'+change+'</div>';
+        return '<div role="listitem"><div><span>'+html(utilitySlots[target.slot]||target.slot)+'</span> '+html(target.item.name)+'</div>'+change+
+          (Number.isFinite(target.hpChange)?'<small class="wc-kit-changes">'+signed(target.hpChange)+' HP</small>':'')+'</div>';
       }).join('')+'</div>'+
         '<p class="wc-material-note">По одной накладке на вещь · максимум '+help.maxUsefulQuantity+'.</p>';
       const unreported=help.targets.some(target=>target.evidence==='not-reported' || (!target.evidence && !target.previous));

@@ -10,6 +10,7 @@
  * source_item.id in this complete catalogue can be compared for replacement.
  */
 const {classes} = require('./weights.json');
+const {healthProfile, displayedHealth, staminaUnits} = require('./resources.cjs');
 const supportedSlots = {
   chest: {slot: new Set(['CHEST']), inventory: new Set(['CHEST', 'ROBE'])},
   leg: {slot: new Set(['LEGS']), inventory: new Set(['LEGS'])},
@@ -39,7 +40,7 @@ function activeHero(entry) {
       typeof entry.owner !== 'string' || !entry.owner.trim()) return null;
   const professions = Array.isArray(c.professions?.primaries) ? c.professions.primaries : [];
   return {key: c.slug, name: entry.name || c.slug, owner: entry.owner, level: c.level,
-    className: c.class?.name || null, specs: c.specs, gear: c.gear || {},
+    className: c.class?.name || null, specs: c.specs, gear: c.gear || {}, health: healthProfile(c),
     professions: new Set(professions.map(profession => profession?.name))};
 }
 
@@ -199,23 +200,27 @@ function roleAppropriate(recipe, context) {
   return !offensive.length || offensive.some(stat => context.weights[stat] > epsilon);
 }
 
-function compareKit(recipe, state, context) {
+function compareKit(recipe, state, context, health) {
   if (state.previous?.itemId === recipe.itemId) return null;
   const before = state.previous?.effects || {};
   const changes = stats.map(stat => ({stat, diff: (recipe.effects[stat] || 0) - (before[stat] || 0)}))
     .filter(change => Math.abs(change.diff) > epsilon);
   if (!changes.some(change => change.diff > 0)) return null;
+  const direct = changes.every(change => change.diff > 0);
+  const stamina = changes.find(change => change.stat === 'Stamina')?.diff || 0;
+  const units = staminaUnits(health, stamina);
+  if (!direct && units === null) return null;
   let gain = 0, loss = 0;
   for (const {stat, diff} of changes) {
-    const value = diff * context.weights[stat];
+    const value = (stat === 'Stamina' ? units ?? diff : diff) * context.weights[stat];
     if (value > 0) gain += value;
     else loss -= value;
   }
-  const direct = changes.every(change => change.diff > 0);
   const net = gain - loss, gross = gain + loss;
   if (!(net > epsilon) || !Number.isFinite(gross)) return null;
   if (!direct && (context.basis === 'defensive-fallback' || gain + epsilon < minimumGainToLoss * loss)) return null;
-  return {changes, comparison: state.evidence === 'not-reported' ? 'needs-check' : direct ? 'direct' : 'tradeoff',
+  const hp = displayedHealth(health, stamina);
+  return {changes, ...(hp && state.evidence !== 'not-reported' ? {hpChange:hp} : {}), comparison: state.evidence === 'not-reported' ? 'needs-check' : direct ? 'direct' : 'tradeoff',
     weighted: {gain, loss, net, gross, ratio: gross > 0 ? net / gross : 0}};
 }
 
@@ -261,7 +266,7 @@ function recommendArmorKits({heroes = [], recipes = [], known = {}, recipientKey
       const itemLevel = itemLevelOf(item);
       const candidates = choices.filter(({recipe}) => recipe.slots.includes(slot) &&
         (requiredItemLevel(recipe) === 0 || itemLevel !== null && itemLevel >= requiredItemLevel(recipe)))
-        .map(choice => ({...choice, comparison: compareKit(choice.recipe, state, context)}))
+        .map(choice => ({...choice, comparison: compareKit(choice.recipe, state, context, hero.health)}))
         .filter(choice => choice.comparison);
       if (!candidates.length) continue;
       const best = chooseCandidate(candidates), recipe = best.recipe;

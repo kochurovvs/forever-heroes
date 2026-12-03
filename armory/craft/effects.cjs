@@ -1,19 +1,6 @@
 const STAT_RATES = require('./stat-rates.json');
+const {resourceChange, effectiveAttributeChange, displayedHealth} = require('./resources.cjs');
 
-// Changes on the character sheet, with current passive bonuses applied only to the swap.
-function resourceChange(current, change, perPoint) {
-  if (!change) return 0;
-  if (!Number.isFinite(current)) return null;
-  const fromAttribute = value => Math.min(value, 20) + Math.max(value - 20, 0) * perPoint;
-  return fromAttribute(current + change) - fromAttribute(current);
-}
-function effectiveAttributeChange(current, delta, multiplier) {
-  if (!delta || multiplier === 1) return delta;
-  const raw = Math.ceil(current / multiplier - 1e-8);
-  const integer = value => Math.floor(value * multiplier + 1e-8);
-  return Number.isFinite(current) && integer(raw) === current
-    ? integer(raw + delta) - current : null;
-}
 const schools = ['Fire','Frost','Arcane','Nature','Shadow','Holy'];
 function project(h, r, changes) {
   const raw = Object.fromEntries(changes.map(row => [row.stat, row.diff]));
@@ -32,7 +19,7 @@ function project(h, r, changes) {
   const melee = rates && (h.modifiers.apFromInt === 0 || int !== null)
     ? delta('Attack Power') + str*rates.meleeApPerStr + agi*rates.meleeApPerAgi + (int || 0)*h.modifiers.apFromInt : null;
   const p = {
-    hp:resource('STAMINA',delta('Stamina'),10,delta('Health'),h.modifiers.health),
+    hp:displayedHealth(h.health,delta('Stamina'),delta('Health')),
     mana:manaUser ? resource('INTELLECT',int,15,delta('Mana'),h.modifiers.mana) : 0,
     armor:delta('Armor')+delta('Bonus Armor')+2*agi,
     melee, ranged: rates?.rangedApPerAgi ? delta('Attack Power')+delta('Ranged Attack Power')+agi*rates.rangedApPerAgi : 0,

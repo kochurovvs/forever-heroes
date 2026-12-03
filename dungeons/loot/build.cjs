@@ -12,10 +12,18 @@ const armorLimit = {Mage:1, Priest:1, Warlock:1, Druid:2, Hunter:2, Rogue:2, Sha
 const newArmorAt40 = new Set(['Hunter', 'Shaman', 'Paladin', 'Warrior']);
 const priority = {direct:3, role:2, marginal:1};
 
-function targetSlots(hero, gear, item) {
-  if (item.level > hero.level || (item.classes && !item.classes.includes(hero.cls))) return [];
+const donRodrigosBand = 21563;
+const bandsOfDon = new Set([19325, donRodrigosBand]); // Shared Unique-Equipped group since December 1.
+
+function targetSlots(hero, gear, item, id) {
+  if (item.level > hero.level) return [];
+  if (id !== donRodrigosBand && item.classes && !item.classes.includes(hero.cls)) return [];
   switch (item.slot) {
-    case 'ring': return ['leftFinger', 'rightFinger'];
+    case 'ring': {
+      const fingers = ['leftFinger', 'rightFinger'];
+      if (!bandsOfDon.has(id)) return fingers;
+      return fingers.filter(slot => !fingers.some(other => other !== slot && bandsOfDon.has(gear[other]?.id)));
+    }
     case 'trinket': return ['leftTrinket', 'rightTrinket'];
     case 'back': case 'neck': return [item.slot];
     case 'weapon': {
@@ -63,7 +71,7 @@ function build(heroes, dungeonIds) {
         const id = Number(key), item = items[key];
         if (!item || equipped.has(id)) continue;
         const plans = [];
-        for (const slot of targetSlots(hero, entry.character.gear, item)) {
+        for (const slot of targetSlots(hero, entry.character.gear, item, id)) {
           const match = compare(hero, {...item, slot}, scale);
           if (!match || !priority[match.kind]) continue;
           if (match.kind === 'direct' && match.score <= 0 && !match.scope &&
@@ -89,3 +97,4 @@ if (require.main === module) {
   process.stdout.write(JSON.stringify(build(heroes, dungeonIds)));
 }
 module.exports = build;
+module.exports.targetSlots = targetSlots;

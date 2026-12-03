@@ -1,3 +1,5 @@
+const {healthProfile} = require('./resources.cjs');
+
 function armoryItem(item) {
   const stats = {}, flags = [];
   for (const {type, value} of item.stats || []) {
@@ -54,12 +56,11 @@ function armoryHero(entry) {
     meditation: passive('Meditation', /Allows (\d+)%/),
     intellect: 1 + passive('Ancestral Knowledge', /Intellect by (\d+)%/) + passive('Mental Strength', /Intellect by (\d+)%/),
     apFromInt: passive('Mental Dexterity', /equal to (\d+)% of your Intellect/),
-    mana: 1 + passive('Fel Vitality', /your maximum Mana by (\d+)%/),
-    health: c.race?.name === 'Tauren' ? 1.05 : 1
+    mana: 1 + passive('Fel Vitality', /your maximum Mana by (\d+)%/)
   };
   const aliases = {'Elemental Combat':'Elemental', 'Shadow Magic':'Shadow', 'Holy Combat':'Holy', 'Feral':'Feral Combat'};
   const trees = Object.fromEntries((c.specs || []).map(t => [aliases[t.name] || t.name, t.spentPoints || 0]));
-  return {key:c.slug, name:entry.name, owner:entry.owner, cls:c.class?.name, level:c.level, gear, attributes, parry, modifiers, talents:{trees, learned}};
+  return {key:c.slug, name:entry.name, owner:entry.owner, cls:c.class?.name, level:c.level, gear, attributes, health:healthProfile(c), parry, modifiers, talents:{trees, learned}};
 }
 
 module.exports = armoryHero;

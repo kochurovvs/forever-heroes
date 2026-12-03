@@ -2,6 +2,7 @@ const catalog = require('./recipes.json');
 const {classes} = require('./weights.json');
 const project = require('./effects.cjs');
 const armoryHero = require('./character.cjs');
+const {staminaUnits} = require('./resources.cjs');
 
 const armorTypes = {Warrior:'Mail',Paladin:'Mail',Rogue:'Leather',Hunter:'Leather',Druid:'Leather',Shaman:'Leather',Mage:'Cloth',Priest:'Cloth',Warlock:'Cloth'};
 const minimumGainToLoss = 1.25;
@@ -134,9 +135,13 @@ function compare(h,r,scale) {
     const diff=(after[stat]||0)-(before[stat]||0);
     if (Math.abs(diff)<1e-8) continue;
     const key=weightKey(stat,r);
-    const value=diff*(scale[key]||0)*(stat==='Hit'?10:1);
+    let units = diff;
+    if (stat === 'Stamina') units = staminaUnits(h.health, diff) ?? diff;
+    if (stat === 'Health') units *= h.health.healthMultiplier;
+    if (stat === 'Hit') units *= 10;
+    const value = units * (scale[key] || 0);
     // Base and bonus armor contribute to the same armor total in this model.
-    const metric=stat==='Bonus Armor'?'Armor':stat;
+    const metric=stat==='Bonus Armor'?'Armor':stat==='Stamina'?'Health':stat;
     weightedChanges.set(metric,(weightedChanges.get(metric)||0)+value);
     changes.push({stat,diff});
   }
@@ -182,7 +187,16 @@ function compare(h,r,scale) {
   const differentSchool=old && r.type==='Wand' && candidateSchool!==old.school;
   if (differentSchool) warnings.push('нужно знать сопротивление цели школам двух жезлов');
   if (!useful && !(raw.Hit>0 || score>0)) return null;
-  const note=talentContext(h,r,raw);
+  const notes=[talentContext(h,r,raw)];
+  const hpCost = p.hp < 0 && Number.isFinite(h.health.maximum) && h.health.maximum > 0 ? -p.hp / h.health.maximum : 0;
+  if (hpCost > 0) {
+    const percent = hpCost < 0.10 && hpCost >= 0.0995 ? 'менее 10' :
+      (100*hpCost).toLocaleString('ru-RU',{maximumFractionDigits:1});
+    notes.push('Потеря '+percent+'% от запаса HP в оружейной.');
+  }
+  if (h.cls==='Shaman' && h.talents.trees.Enhancement && ['weapon','offhand'].includes(r.slot) &&
+      (raw.DPS || p.melee)) notes.push('При активном Windfury Totem дополнительный удар получает бонус к силе атаки. Его вклад зависит от времени действия тотема.');
+  const note=notes.filter(Boolean).join(' ');
   let kind,label,why;
   if (warnings.length) {
     kind='unknown';label='Нужны данные';why=warnings.join(' · ').replace(/^./,c=>c.toUpperCase())+'.';
@@ -204,9 +218,16 @@ function compare(h,r,scale) {
     kind='marginal';label=narrow?'Малый перевес':'Зависит от боя';
     why=(narrow?'По весам веток выигрыш близок к потерям. ':'Ориентир по весам веток. ')+missingContext(raw,h);
   }
-  return {old,changes,effects,score,kind,label,why,note,scope:good?.label,
-    roleOrder:good ? contexts.indexOf(good) : Infinity,
-    actionValues:good ? good.axes.map(key=>p[key]) : []};
+  // A role-specific improvement can still cost a large part of the player's health pool.
+  if (hpCost >= 0.10 && (kind === 'role' || kind === 'marginal')) {
+    if (kind === 'role') why = label + '. ' + why;
+    kind='marginal';
+    label='Зависит от боя';
+  }
+  const rankedRole = kind === 'marginal' ? undefined : good;
+  return {old,changes,effects,score,kind,label,why,note,scope:rankedRole?.label,
+    roleOrder:rankedRole ? contexts.indexOf(rankedRole) : Infinity,
+    actionValues:rankedRole ? rankedRole.axes.map(key=>p[key]) : []};
 }
 function chooseForSlot(options) {
   const priority={direct:3,role:2,marginal:1,unknown:0};

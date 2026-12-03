@@ -38,3 +38,14 @@ test('a level change or equipping the drop updates the recommendation on the nex
   entry.stale = true;
   assert.equal(get().sfk[character.slug], undefined);
 });
+
+test('Bands of Don can replace one another, even with an older class restriction in a tooltip', () => {
+  const shaman = {level:60,cls:'Shaman'};
+  const ring = {slot:'ring',level:60,classes:['Mage','Priest','Warlock']};
+  const slots = (id, gear) => build.targetSlots(shaman, gear, ring, id);
+  assert.deepEqual(slots(21563, {leftFinger:{id:19325}}), ['leftFinger']);
+  assert.deepEqual(slots(21563, {rightFinger:{id:19325}}), ['rightFinger']);
+  assert.deepEqual(slots(21563, {}), ['leftFinger','rightFinger']);
+  assert.deepEqual(slots(123, {}), []);
+  assert.deepEqual(build.targetSlots(shaman,{rightFinger:{id:21563}}, {slot:'ring',level:55},19325), ['rightFinger']);
+});

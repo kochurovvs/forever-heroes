@@ -134,6 +134,7 @@ const permanentKit = recipe => ({enchantment_slot: {type: 'PERMANENT'}, source_i
 function specialized(className, trees, gear = {chest: armor(100, [])}, level = 30) {
   const entry = hero('friend', 'two', gear);
   Object.assign(entry.character, {level, class: {name: className},
+    stats: {overview:[{enum:'STAMINA',value:{value:60}}]},
     specs: Object.entries(trees).map(([name, spentPoints]) => ({name, spentPoints}))});
   return entry;
 }
@@ -245,7 +246,8 @@ test('Medium to Mystic reports an explicit Stamina tradeoff and per-target delta
   assert.equal(old.comparison, 'tradeoff');
   assert.deepEqual(old.changes, [{stat: 'Stamina', diff: -2}, {stat: 'Spell Power', diff: 2}]);
   closeTo(old.weighted.gain, 2);
-  closeTo(old.weighted.loss, 0.6);
+  closeTo(old.weighted.loss, 0.9);
+  assert.equal(old.hpChange, -30);
   const empty = row.targets.find(target => target.slot === 'foot');
   assert.equal(empty.comparison, 'direct');
   assert.deepEqual(empty.changes, [{stat: 'Armor', diff: 16}, {stat: 'Spell Power', diff: 2}]);
@@ -254,14 +256,14 @@ test('Medium to Mystic reports an explicit Stamina tradeoff and per-target delta
 
 test('known-kit mixed replacements require the shared 1.25 gain/loss margin, including the boundary', () => {
   const old = {...medium, itemId: 90001, effects: {Stamina: 8, Armor: 16}};
-  const better = {...mystic, itemId: 90002, effects: {'Spell Power': 3, Armor: 16}};
+  const better = {...mystic, itemId: 90002, effects: {'Spell Power': 4.5, Armor: 16}};
   const recipient = specialized('Mage', {Fire: 15}, {chest: armor(100, [permanentKit(old)])});
   const input = {recipes: [old, better], known: {crafter: {Leatherworking: [better.itemId]}}};
   const row = allKits(recipient, input)[0];
   assert.equal(row.targets[0].comparison, 'tradeoff');
   closeTo(row.targets[0].weighted.gain, 1.25 * row.targets[0].weighted.loss);
   assert.ok(row.targets[0].weighted.ratio < 0.15); // .15 is not the gate
-  const narrow = {...better, effects: {'Spell Power': 2.9999, Armor: 16}};
+  const narrow = {...better, effects: {'Spell Power': 4.4999, Armor: 16}};
   assert.deepEqual(allKits(recipient, {...input, recipes: [old, narrow]}), []);
 });
 
@@ -315,4 +317,14 @@ test('equivalent choices are deterministic and conflicting duplicate effect defi
   assert.equal(allKits(recipient, {...input, recipes: [medium, other]})[0].r.itemId, medium.itemId);
   const conflict = {...medium, effects: {Stamina: 4, Armor: 16}};
   assert.deepEqual(allKits(recipient, {...input, recipes: [medium, conflict]}), []);
+});
+
+test('a missing Stamina baseline does not justify a mixed kit swap or promise exact HP', () => {
+  const recipient = specialized('Mage', {Fire:15}, {
+    chest:armor(100,[permanentKit(medium)]), foot:armor(101,[])});
+  delete recipient.character.stats;
+  const rows = allKits(recipient, {known:{crafter:{Leatherworking:[mystic.itemId]}}});
+  assert.deepEqual(rows.flatMap(r => r.targets.map(t => t.slot)), ['foot']);
+  const check = run(hero('friend','two',{chest:armor(100)}))[0].targets[0];
+  assert.ok(!Object.hasOwn(check,'hpChange'));
 });

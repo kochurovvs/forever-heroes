@@ -6,7 +6,7 @@
   const fmt = number => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(number);
   const sources = list => list.map(s => {
     const n = {'Regular enemies':'Обычные противники','Trash mobs':'Обычные противники','Various enemies':'Разные противники'}[s.name] || s.name;
-    return n+(Number.isFinite(s.pct)?' · ≈'+fmt(s.pct)+'%':' · шанс неизвестен');
+    return n+(s.partyLoot?' · добыча для группы':'')+(Number.isFinite(s.pct)?' · ≈'+fmt(s.pct)+'%':' · шанс неизвестен');
   }).join(' / ');
   const qualityNames = ['POOR','COMMON','UNCOMMON','RARE','EPIC','LEGENDARY','ARTIFACT','HEIRLOOM'];
   const itemLink = id => 'https://www.wowhead.com/forever/item='+Number(id);
@@ -44,7 +44,7 @@
       '<div class="paper-stage"'+(bg?' style="--backdrop:url('+esc(bg)+')"':'')+'>'+cols('left',leftSlots)+'<div class="paper-figure">'+(full?'<img class="paper-hero" loading="lazy" src="'+esc(full)+'" alt="'+esc(hero.name)+'">':'')+'</div>'+cols('right',rightSlots)+cols('weapons',c.showRangedSlot||gear.ranged?weaponSlots:weaponSlots.slice(0,2))+'</div>'+
       (recommendations.length?'':'<p class="drop-empty">Среди предметов, которые удалось сопоставить на этом уровне, улучшений не найдено.</p>')+
       (wornList?'<details class="drop-equipped"><summary>Уже надето из добычи · '+worn+'</summary><ul>'+wornList+'</ul></details>':'')+
-      '<details class="drop-method"><summary>Как посчитано</summary><p>Добыча и источники — Dungeon Guide Forever 2.0.28. Характеристики и требуемый уровень — Wowhead Forever. Если шанс известен, он указан рядом с источником. Отметка на надетой вещи означает совпадение ID с таблицей добычи.</p><p>Сравнение учитывает уровень, доступный тип брони, таланты и обе стороны обмена. При смешанном обмене выигрыш по весам должен превышать потери минимум на 25%. Для оружия сравниваются освоенный тип и текущая схема рук. Неполные данные, неопределённые эффекты и награды за квесты исключены из подбора. «По ситуации» означает, что результат зависит от условий боя.</p></details></section>';
+      '<details class="drop-method"><summary>Как посчитано</summary><p>Добыча и источники — Dungeon Guide Forever 2.0.28. Характеристики и требуемый уровень — Wowhead Forever. Если шанс известен, он указан рядом с источником. Отметка на надетой вещи означает совпадение ID с таблицей добычи.</p><p>Сравнение учитывает уровень, доступный тип брони, таланты и обе стороны обмена. Вклад Stamina в оценку зависит от изменения HP. Первые 20 очков дают по 1 HP, каждое следующее — по 15 HP до расового бонуса. При смешанном обмене выигрыш по весам должен превышать потери минимум на 25%. Потеря от 10% запаса HP переводит подходящую замену в «По ситуации». Для оружия сравниваются освоенный тип и текущая схема рук. Неполные данные, неопределённые эффекты и награды за квесты исключены из подбора. С 1 декабря урон противников вырос на 20% в открытом мире и на 10% в данжах 50+. В данжах ниже 50 он остался прежним. Лечение от бинтов, еды и лечебных зелий, а также мана от напитков выросли на 25%. <a href="https://worldofwarcraft.blizzard.com/en-us/news/24315281/" target="_blank" rel="noopener noreferrer">Хотфикс Blizzard от 1 декабря</a></p></details></section>';
     // A normal tap or click uses the same item tooltip as Heroes. The anchor
     // also keeps the item page available through the browser's link actions.
     view.addEventListener('click',event=>{
