@@ -112,7 +112,7 @@ class DungeonQuestsTest(unittest.TestCase):
             sm-library rfk sm-armory drowned sm-cathedral rfd kroldok uldaman zf maraudon
             alcaz st brd dm-east lbrs blackmaw dm-west dm-north shapers scholo strat-main
             strat-service ubrs'''.split())
-        for config_path in ['roster.json', 'group-2/roster.json', 'dungeon-enjoyers/roster.json']:
+        for config_path in ['roster.json', 'group-2/roster.json', 'enthusiasts/roster.json', 'dungeon-enjoyers/roster.json']:
             with self.subTest(config=config_path):
                 config = json.loads((root / config_path).read_text())
                 catalogs = [root / 'dungeons' / name for name in ('catalog.json', config['additionalDungeonCatalog'])]

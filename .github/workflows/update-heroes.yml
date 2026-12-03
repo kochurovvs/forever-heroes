@@ -8,6 +8,7 @@ on:
     paths:
       - 'roster.json'
       - 'group-2/**'
+      - 'enthusiasts/**'
       - 'dungeon-enjoyers/**'
       - 'update.py'
       - 'template.html'
@@ -52,6 +53,7 @@ jobs:
         run: |
           python update.py --pages --output _site/index.html
           python update.py --roster group-2/roster.json --pages --output _site/group-2/index.html
+          python update.py --roster enthusiasts/roster.json --pages --output _site/enthusiasts/index.html
           python update.py --roster dungeon-enjoyers/roster.json --pages --output _site/dungeon-enjoyers/index.html
       - name: Set Pages artifact name
         id: site
