@@ -1,11 +1,12 @@
 // Drop sources are from Dungeon Guide Forever 2.0.28 (CurseForge file 9967601).
-// items.json contains numeric, fully understood equipment from Wowhead Forever.
+// items.json contains verified equipment stats from Wowhead Forever. Optional
+// onHitBonus text describes a known benefit without assigning a proc rate.
 // Keep the two separate: an equipped item can match a source even without stat data.
 const fs = require('node:fs');
 const sources = require('./sources.json');
 const items = require('./items.json');
 const armoryHero = require('../../armory/craft/character.cjs');
-const {compare, fallbackWeights} = require('../../armory/craft/recommend.cjs');
+const {compare, comparableRanged, fallbackWeights} = require('../../armory/craft/recommend.cjs');
 
 const armor = {Cloth:1, Leather:2, Mail:3, Plate:4};
 const armorLimit = {Mage:1, Priest:1, Warlock:1, Druid:2, Hunter:2, Rogue:2, Shaman:2, Paladin:3, Warrior:3};
@@ -39,7 +40,7 @@ function targetSlots(hero, gear, item, id) {
       if (item.type === 'Shield' && ['Paladin', 'Warrior', 'Shaman'].includes(hero.cls)) return ['offhand'];
       return hero.gear.offhand?.type === item.type && (item.type || gear.offhand?.inventory_type?.name === item.inventory)
         ? ['offhand'] : [];
-    case 'ranged': return hero.gear.ranged?.type === item.type ? ['ranged'] : [];
+    case 'ranged': return comparableRanged(hero, item) ? ['ranged'] : [];
     default: {
       const limit = (armorLimit[hero.cls] || 0) + Number(hero.level >= 40 && newArmorAt40.has(hero.cls));
       return armor[item.type] <= limit ? [item.slot] : [];
@@ -76,7 +77,8 @@ function build(heroes, dungeonIds) {
           if (!match || !priority[match.kind]) continue;
           if (match.kind === 'direct' && match.score <= 0 && !match.scope &&
               !match.effects.some(e => ['HP','брони','брони вне формы'].includes(e.label) && e.value > 0)) continue;
-          const {kind, label, why, note, changes, effects, score} = match;
+          const {kind, label, why, changes, effects, score} = match;
+          const note = [match.note, item.onHitBonus].filter(Boolean).join(' ');
           plans.push({id, slot, src, kind, label, why, note, changes, effects, score});
         }
         const best = plans.sort(rank)[0];

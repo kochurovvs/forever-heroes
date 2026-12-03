@@ -466,6 +466,7 @@
   "287028": {"name":"Tormented Cuffs","icon":"inv_bracer_13","quality":3,"slot":"wrist","type":"Cloth","level":53.0,"stats":{"Stamina":13.0,"Armor":36.0,"Spell Power":9.0}},
   "287032": {"name":"Den Champion's Binding","icon":"inv_belt_26","quality":3,"slot":"waist","type":"Plate","level":52.0,"stats":{"Strength":16.0,"Spirit":8.0,"Armor":336.0,"Spell Power":14.0}},
   "2941": {"name":"Prison Shank","icon":"inv_weapon_shortblade_18","quality":3,"slot":"weapon","type":"Dagger","level":23.0,"stats":{"Agility":6.0,"Stamina":2.0,"DPS":17.78},"inventory":"One-Hand"},
+  "3078": {"name":"Naga Heartpiercer","icon":"inv_weapon_bow_04","quality":3,"slot":"ranged","type":"Bow","level":22,"stats":{"DPS":13.33},"inventory":"Ranged","onHitBonus":"При срабатывании лук наносит ещё 42 урона и оглушает наг на 2 сек. Частота срабатывания неизвестна. В DPS оружия учтены только обычные выстрелы."},
   "3191": {"name":"Arced War Axe","icon":"inv_axe_06","quality":3,"slot":"weapon","type":"Axe","level":21.0,"stats":{"Strength":9.0,"Stamina":9.0,"DPS":21.67},"inventory":"Two-Hand"},
   "3228": {"name":"Jimmied Handcuffs","icon":"inv_bracer_02","quality":3,"slot":"wrist","type":"Mail","level":23.0,"stats":{"Strength":3.0,"Stamina":8.0,"Armor":92.0}},
   "3230": {"name":"Black Wolf Bracers","icon":"inv_bracer_07","quality":3,"slot":"wrist","type":"Leather","level":22.0,"stats":{"Stamina":7.0,"Bonus Armor":20.0,"Armor":43.0,"Attack Power":4.0}},

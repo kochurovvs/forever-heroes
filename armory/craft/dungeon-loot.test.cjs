@@ -49,3 +49,35 @@ test('Bands of Don can replace one another, even with an older class restriction
   assert.deepEqual(slots(123, {}), []);
   assert.deepEqual(build.targetSlots(shaman,{rightFinger:{id:21563}}, {slot:'ring',level:55},19325), ['rightFinger']);
 });
+
+test('Naga Heartpiercer is a BFD alternative to Privateer Musket on base stats alone', () => {
+  const ranged = {id:5309, name:'Privateer Musket', item_subclass:{name:'Gun'},
+    stats:[{type:{name:'Agility'},value:2}], weapon:{dps:{value:18/2.3}}};
+  const character = {slug:'test-hunter', class:{name:'Hunter'}, level:25, gear:{ranged},
+    specs:[{name:'Beast Mastery', spentPoints:16, talents:[{name:'Improved Aspect of the Hawk',rank:4}]}]};
+  const bows = () => build([{status:'ok',character}], ['bfd']).dungeons.bfd['test-hunter'].opts.ranged || [];
+  const bow = () => bows().find(opt => opt.id === 3078);
+  const result = bow();
+  assert.equal(result.kind, 'marginal');
+  assert.ok(result.src.some(source => source.name === 'Lady Sarevess'));
+  assert.equal(result.changes.find(c => c.stat === 'Agility').diff, -2);
+  assert.ok(Math.abs(result.changes.find(c => c.stat === 'DPS').diff - 5.504) < 0.001);
+  assert.match(result.note, /сопоставимый навык/);
+  assert.match(result.note, /42 урона и оглушает наг на 2 сек/);
+  ranged.item_subclass.name = 'Crossbow';
+  assert.ok(bow());
+  ranged.item_subclass.name = 'Bow';
+  assert.doesNotMatch(bow().note, /сопоставимый навык/);
+  ranged.item_subclass.name = 'Gun';
+  character.level = 21;
+  assert.equal(bow(), undefined);
+  character.level = 25;
+  character.class.name = 'Rogue';
+  assert.equal(bow(), undefined);
+  character.class.name = 'Hunter';
+  ranged.item_subclass.name = 'Wand';
+  assert.equal(bow(), undefined);
+  ranged.item_subclass.name = 'Gun';
+  ranged.weapon.dps.value = 20;
+  assert.equal(bow(), undefined);
+});

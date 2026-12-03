@@ -6,6 +6,14 @@ const {staminaUnits} = require('./resources.cjs');
 
 const armorTypes = {Warrior:'Mail',Paladin:'Mail',Rogue:'Leather',Hunter:'Leather',Druid:'Leather',Shaman:'Leather',Mage:'Cloth',Priest:'Cloth',Warlock:'Cloth'};
 const minimumGainToLoss = 1.25;
+const hunterRangedWeapons = new Set(['Bow','Gun','Crossbow']);
+
+function comparableRanged(h, item) {
+  const old = h.gear.ranged;
+  if (old?.type && old.type === item.type) return true;
+  return h.cls === 'Hunter' && hunterRangedWeapons.has(old?.type) && hunterRangedWeapons.has(item.type) &&
+    old.stats?.DPS > 0 && item.stats?.DPS > 0;
+}
 
 // Pawn screens mixed trades and breaks ties. The action profile determines the verdict.
 function fallbackWeights(h) {
@@ -22,8 +30,11 @@ function fallbackWeights(h) {
 function wearable(h,r) {
   if (h.level<r.level || !r.slot) return false;
   if (r.slot==='back') return true;
-  if (r.slot==='ranged') return (r.type==='Wand' && ['Mage','Priest','Warlock'].includes(h.cls)) ||
-    (r.type==='Gun' && ['Hunter','Warrior','Rogue'].includes(h.cls) && h.gear.ranged?.type==='Gun');
+  if (r.slot==='ranged') {
+    if (r.type==='Wand') return ['Mage','Priest','Warlock'].includes(h.cls) && (!h.gear.ranged || comparableRanged(h,r));
+    if (h.cls==='Hunter') return hunterRangedWeapons.has(r.type) && comparableRanged(h,r);
+    return r.type==='Gun' && ['Warrior','Rogue'].includes(h.cls) && comparableRanged(h,r);
+  }
   let type=armorTypes[h.cls];
   if (h.level>=40 && ['Hunter','Shaman'].includes(h.cls)) type='Mail';
   if (h.level>=40 && ['Warrior','Paladin'].includes(h.cls)) type='Plate';
@@ -120,7 +131,9 @@ function talentContext(h,r,raw) {
     return 'Elemental Devastation '+learned['Elemental Devastation']+' · дополнительный эффект зависит от ближних ударов после крита заклинанием.';
   return '';
 }
-function missingContext(raw,h) {
+function missingContext(raw,h,r,p) {
+  if (h.cls==='Hunter' && r.slot==='ranged' && raw.DPS>0 && raw.Agility<0 && p.ranged<0 && p.physicalCrit<0)
+    return 'Урон самого оружия выше. Потеря Agility снижает силу дальних атак и шанс критического удара.';
   if (raw.DPS) return 'Нужна доля боя, которую герой проводит за стрельбой.';
   if (raw.Spirit && h.talents.learned.Meditation) return 'Знак зависит от длительности лечения и времени между пулами.';
   if (raw.Spirit) return 'Знак зависит от того, как часто герой останавливается для восстановления.';
@@ -188,6 +201,8 @@ function compare(h,r,scale) {
   if (differentSchool) warnings.push('нужно знать сопротивление цели школам двух жезлов');
   if (!useful && !(raw.Hit>0 || score>0)) return null;
   const notes=[talentContext(h,r,raw)];
+  if (h.cls==='Hunter' && r.slot==='ranged' && old && old.type!==r.type)
+    notes.push('Сравнение предполагает сопоставимый навык стрельбы из обоих видов оружия.');
   const hpCost = p.hp < 0 && Number.isFinite(h.health.maximum) && h.health.maximum > 0 ? -p.hp / h.health.maximum : 0;
   if (hpCost > 0) {
     const percent = hpCost < 0.10 && hpCost >= 0.0995 ? 'менее 10' :
@@ -216,7 +231,7 @@ function compare(h,r,scale) {
     const gross=gain+loss;
     const narrow=gross>0 && score/gross<=0.15;
     kind='marginal';label=narrow?'Малый перевес':'Зависит от боя';
-    why=(narrow?'По весам веток выигрыш близок к потерям. ':'Ориентир по весам веток. ')+missingContext(raw,h);
+    why=(narrow?'По весам веток выигрыш близок к потерям. ':'Ориентир по весам веток. ')+missingContext(raw,h,r,p);
   }
   // A role-specific improvement can still cost a large part of the player's health pool.
   if (hpCost >= 0.10 && (kind === 'role' || kind === 'marginal')) {
@@ -248,7 +263,7 @@ function recommend(entries,known) {
     for (const r of catalog) {
       if (!['BoE','unbound'].includes(r.bind) || !wearable(h,r)) continue;
       const old=h.gear[r.slot];
-      if (old?.id===r.id || (r.slot==='ranged' && old && old.type!==r.type)) continue;
+      if (old?.id===r.id) continue;
       const makers=heroes.filter(p=>p.owner!==h.owner && known[p.key]?.[r.profession]?.includes(r.id));
       if (!makers.length) continue;
       const comparison=compare(h,r,scale);
@@ -263,4 +278,5 @@ function recommend(entries,known) {
 
 module.exports = recommend;
 module.exports.compare = compare;
+module.exports.comparableRanged = comparableRanged;
 module.exports.fallbackWeights = fallbackWeights;

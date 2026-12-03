@@ -140,3 +140,14 @@ test('unpriced gains and unchanged unpriced stats do not veto direct upgrades', 
   assert.equal(offers({recipeId:5961,old:equipped({},72)})[0]?.kind,'direct');
   assert.equal(offers({recipeId:5961,old:equipped({Agility:8},60)})[0]?.kind,'direct');
 });
+
+test('a hunter with a bow can consider a crafted gun when both weapon DPS values are known', () => {
+  const bow = equipped({},undefined,{item_subclass:{name:'Bow'},weapon:{dps:{value:6}}});
+  const args = {recipeId:4369, cls:'Hunter', level:25, old:bow, specs:[
+    {name:'Beast Mastery', spentPoints:4, talents:[{name:'Improved Aspect of the Hawk', rank:4}]}]};
+  const result = offers(args);
+  assert.equal(result[0]?.r.id,4369);
+  assert.match(result[0].note, /сопоставимый навык/);
+  delete bow.weapon;
+  assert.equal(offers(args).length,0);
+});
