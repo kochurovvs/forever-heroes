@@ -104,7 +104,10 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
     return '<span class="wc-verdict '+verdictClass(v)+'">'+glyph(v)+' '+html(v.text)+'</span>';
   }
   function renderColorKey(heroKey) {
-    const types=new Set((received.get(heroKey)||[]).map(verdictFor));
+    return renderVerdictKey(received.get(heroKey)||[]);
+  }
+  function renderVerdictKey(matches) {
+    const types=new Set(matches.map(verdictFor));
     if (!types.size) return '';
     const entries=Object.values(verdictLabels).filter(v=>types.has(v)).map(v=>
       '<button type="button" class="wc-key-entry '+verdictClass(v)+'" data-tip="'+html(v.text)+'">'+badge(v)+html(v.text)+'</button>'+
@@ -129,29 +132,30 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
     const raw=m.changes.map(c=>({label:c.stat,value:c.diff,unit:chances.has(c.stat)?' п.п.':''}));
     const line=(label,value)=>'<div class="wc-line"><span class="wc-heading">'+label+'</span> '+value+'</div>';
     const title=full?'<div class="item-tip-name" data-quality="'+html(String(m.r.quality||'').toUpperCase())+'">'+html(m.r.name)+'</div>'+
-      '<div class="wc-tip-label">Рекомендуемая замена · '+html(slots[m.r.slot])+'</div>'+verdictText(verdictFor(m))+
+      '<div class="wc-tip-label">Рекомендуемая замена · '+html(m.r.slotLabel || slots[m.r.slot])+'</div>'+verdictText(verdictFor(m))+
       '<div class="wc-tip-current"><span class="wc-tip-label">Сейчас надето</span> '+html(m.old?.name||'Пустой слот')+'</div>':'';
     return title+'<div class="wc-why">'+html(m.why)+'</div>'+
       (full?line('На предмете ·',deltas(raw)):'')+
       (m.effects.length?line('На герое ·',deltas(m.effects)):(!full?line('На предмете ·',deltas(raw)):''))+
       (m.note?'<div class="wc-talent">'+html(m.note)+'</div>':'')+
       (m.old?.setBonus?line('При снятии ·',html(m.old.setBonus)):'')+
-      (full?line('Мастер ·',html(m.makers.map(h=>h.name).join(', '))):'');
+      (full && m.sourceText ? line('Добыча ·',html(m.sourceText)) : full ? line('Мастер ·',html(m.makers.map(h=>h.name).join(', '))) : '');
   }
   function renderSlotPair(heroKey,slot,equipped) {
     const incoming=received.get(heroKey);
     if (!incoming?.length) return equipped;
     const m=incoming.find(m=>m.r.slot===slot);
-    let button='';
-    if (m) {
-      const verdict=verdictFor(m);
-      const quality=qualityColors[String(m.r.quality||'').toUpperCase()]||'#998e77';
-      const label='Рекомендуемая замена · '+m.r.name+' · '+slots[slot]+' · '+verdict.text;
-      button='<button type="button" class="wc-candidate '+verdictClass(verdict)+'" style="--quality:'+quality+'" data-tip="'+html(label)+'" aria-label="'+html(label)+'">'+
-        '<span class="slot-icon">'+icon(m.r.icon)+'</span>'+
-        badge(verdict)+'</button><template class="wc-tip"><div class="wow-item wow-comparison">'+detailsMarkup(m,true)+'</div></template>';
-    }
-    return '<div class="wc-slot-pair">'+equipped+button+'</div>';
+    return '<div class="wc-slot-pair">'+equipped+(m ? renderCandidate(m) : '')+'</div>';
+  }
+  function renderCandidate(m) {
+    const verdict=verdictFor(m);
+    const quality=qualityColors[String(m.r.quality||'').toUpperCase()]||'#998e77';
+    const label='Рекомендуемая замена · '+m.r.name+' · '+(m.r.slotLabel||slots[m.r.slot])+' · '+verdict.text;
+    const tag=m.itemUrl?'a':'button';
+    const attrs=m.itemUrl?'href="'+html(m.itemUrl)+'" target="_blank" rel="noopener noreferrer"':'type="button"';
+    return '<'+tag+' '+attrs+' class="wc-candidate '+verdictClass(verdict)+'" style="--quality:'+quality+'" data-tip="'+html(label)+'" aria-label="'+html(label)+'">'+
+      '<span class="slot-icon">'+icon(m.r.icon)+'</span>'+badge(verdict)+'</'+tag+'>'+
+      '<template class="wc-tip"><div class="wow-item wow-comparison">'+detailsMarkup(m,true)+'</div></template>';
   }
   function renderPanel(entry) {
     const key=entry.character?.slug;
@@ -275,5 +279,5 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
       '<p class="wc-material-person">'+people+'</p>'+benefit+body+evidence+'</div></li>';
   }
   function setShowUnverified(show) {showUnverified=Boolean(show);}
-  return {best,renderPanel,renderSlotPair,renderColorKey,setShowUnverified};
+  return {best,renderPanel,renderSlotPair,renderColorKey,renderCandidate,renderVerdictKey,setShowUnverified};
 }

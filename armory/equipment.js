@@ -19,7 +19,7 @@ function sellPrice(price) {
   ).join(' ') + '</div>';
 }
 
-function equippedTooltip(item, slot) {
+function equippedTooltip(item, slot, source) {
   const valueText = (field, format) => field?.display_string || (Number.isFinite(field?.value) ? format(field.value) : '');
   const weapon = item.weapon;
   const damage = weapon?.damage;
@@ -56,10 +56,10 @@ function equippedTooltip(item, slot) {
     sellPrice(item.sell_price)
   ].join('');
   return '<template class="item-tip"><div class="wow-item">' +
-    lines.join('') + (footer ? '<div class="item-tip-footer">' + footer + '</div>' : '') + '</div></template>';
+    lines.join('') + itemTipLine(source, 'drop-source') + (footer ? '<div class="item-tip-footer">' + footer + '</div>' : '') + '</div></template>';
 }
 
-function renderSlot(gear, [key, label]) {
+function renderSlot(gear, [key, label], source = '') {
   const item = gear[key];
   const filled = Boolean(item?.name);
   const color = filled ? (qualityColors[item.quality?.type] || '#ede9db') : '#998e77';
@@ -67,10 +67,11 @@ function renderSlot(gear, [key, label]) {
   const iconUrl = filled ? (armoryAssets.icons[asset] || asset) : armoryAssets.slots[key];
   const icon = typeof iconUrl === 'string' && /^(https:\/\/|data:image\/|assets\/)/.test(iconUrl) ? '<img src="'+esc(iconUrl)+'" alt="">' : '';
   const caption = filled ? item.name : 'Пусто';
+  const marker = source ? '<i class="drop-taken" aria-hidden="true">✓</i>' : '';
   const tip = filled ? item.name : label+' · Пустой слот';
-  return '<button type="button" class="paper-slot '+(filled?'occupied':'vacant')+'" style="--quality:'+color+'" data-tip="'+esc(tip)+'" aria-label="'+esc(label+' · '+caption)+'">'+
-    '<span class="slot-icon">'+icon+'</span><span class="slot-copy"><small>'+esc(label)+'</small><span>'+esc(caption)+'</span></span></button>'+
-    (filled ? equippedTooltip(item, label) : '');
+  return '<button type="button" class="paper-slot '+(source?'drop-owned ':'')+(filled?'occupied':'vacant')+'" style="--quality:'+color+'" data-tip="'+esc(tip)+'" aria-label="'+esc([label,caption,source].filter(Boolean).join(' · '))+'">'+
+    '<span class="slot-icon">'+icon+marker+'</span><span class="slot-copy"><small>'+esc(label)+'</small><span>'+esc(caption)+'</span></span></button>'+
+    (filled ? equippedTooltip(item, label, source) : '');
 }
 
 function details(h) {

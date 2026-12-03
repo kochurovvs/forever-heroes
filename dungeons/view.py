@@ -239,11 +239,16 @@ def report(d, heroes, records):
 <div class="dg-people">{group}</div></section>'''
 
 
-def add_dungeons(page, heroes, catalog, snapshot):
+def visible_dungeons(heroes, catalog, snapshot):
     records = snapshot.get('heroes', {})
     levels = {dungeon_level(h) for h in heroes if records.get(character_key(h['name'])) is not None}
     levels.discard(None)
-    catalog = [d for d in catalog if any(d['levels'][0] <= level <= d['levels'][1] for level in levels)]
+    return [d for d in catalog if any(d['levels'][0] <= level <= d['levels'][1] for level in levels)], bool(levels)
+
+
+def add_dungeons(page, heroes, catalog, snapshot):
+    records = snapshot.get('heroes', {})
+    catalog, has_levels = visible_dungeons(heroes, catalog, snapshot)
     times = [r['time'] for r in records.values()]
     when = stamp(max(times)) if times else 'нет снимка'
     ids = [d['id'] for d in catalog]
@@ -262,7 +267,7 @@ def add_dungeons(page, heroes, catalog, snapshot):
         content = (f'{radios}<div class="dg-switch" role="group" aria-label="Выбор подземелья">{tabs}</div>'
                    + ''.join(report(d,heroes,records) for d in catalog))
     else:
-        content = ('<p>Для текущих уровней героев в каталоге нет подходящих подземелий.</p>' if levels
+        content = ('<p>Для текущих уровней героев в каталоге нет подходящих подземелий.</p>' if has_levels
                    else '<p>Пока нет героев с подтверждённым уровнем и данными о квестах.</p>')
     css = (HERE/'styles.css').read_text(encoding='utf-8')
     selectors = {

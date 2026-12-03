@@ -241,3 +241,5 @@ function recommend(entries,known) {
 }
 
 module.exports = recommend;
+module.exports.compare = compare;
+module.exports.fallbackWeights = fallbackWeights;

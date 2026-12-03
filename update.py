@@ -3,6 +3,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 import math
+import subprocess
 import argparse
 import base64
 import concurrent.futures
@@ -19,7 +20,7 @@ from pathlib import Path
 from armory.assets import dashboard_assets, split_resources
 from armory.craft import collect as craft
 from dungeons import quests
-from dungeons.view import add_dungeons
+from dungeons.view import add_dungeons, visible_dungeons
 
 ROOT = Path(__file__).resolve().parent
 
@@ -356,12 +357,19 @@ def main():
         craft_icons = {m['r']['icon'] for m in craft_data['craft']}
         craft_icons.update(row['reagent']['icon'] for row in craft_data['reagentHelp'] if row['reagent'].get('icon'))
         craft_icons.update(row['r']['icon'] for row in craft_data['utilityHelp'] if row['r'].get('icon'))
+        visible, _ = visible_dungeons(heroes, catalog, snapshot)
+        loot = subprocess.run(['node', str(ROOT/'dungeons/loot/build.cjs')], check=True, text=True,
+                              input=json.dumps({'heroes': heroes, 'dungeonIds': [d['id'] for d in visible]}),
+                              stdout=subprocess.PIPE)
+        data['dungeonLoot'] = json.loads(loot.stdout)
+        craft_icons.update(item['icon'] for item in data['dungeonLoot']['items'].values())
         assets = dashboard_assets(heroes, directory, online=not args.offline, craft_icons=craft_icons)
         template = (template.replace('__ARMORY_ASSETS__', json.dumps(assets, separators=(',', ':')).replace('<', '\\u003c'))
                     .replace('__CRAFT_STYLES__', (ROOT/'armory/craft/styles.css').read_text(encoding='utf-8'))
                     .replace('__CRAFT_VIEW__', (ROOT/'armory/craft/panel.js').read_text(encoding='utf-8'))
                     .replace('__EQUIPMENT_VIEW__', (ROOT/'armory/equipment.js').read_text(encoding='utf-8'))
-                    .replace('__DUNGEON_INTERACTIONS__', (ROOT/'dungeons/interactions.js').read_text(encoding='utf-8')))
+                    .replace('__DUNGEON_INTERACTIONS__', (ROOT/'dungeons/interactions.js').read_text(encoding='utf-8'))
+                    .replace('__DUNGEON_EQUIPMENT__', (ROOT/'dungeons/loot/view.js').read_text(encoding='utf-8')))
     if args.pages and data['fetchedAt']:
         data['snapshotUrl'] = args.output.with_suffix('.snapshot.json').name
     html = render_dashboard(template, data, icons)
