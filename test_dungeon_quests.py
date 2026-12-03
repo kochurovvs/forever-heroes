@@ -106,6 +106,31 @@ class DungeonQuestsTest(unittest.TestCase):
             self.assertIn(f'aria-controls="dg-report-{d["id"]}"',html)
             self.assertIn(f'Для группы · {d["recommended"]} ур.',html)
 
+    def test_all_rosters_can_show_every_forever_dungeon_and_wing(self):
+        root = Path(__file__).parent
+        expected = set('''rfc hot rol wc dm sfk stockade esw bfd dalaran sm-graveyard gnomer
+            sm-library rfk sm-armory drowned sm-cathedral rfd kroldok uldaman zf maraudon
+            alcaz st brd dm-east lbrs blackmaw dm-west dm-north shapers scholo strat-main
+            strat-service ubrs'''.split())
+        for config_path in ['roster.json', 'group-2/roster.json', 'dungeon-enjoyers/roster.json']:
+            with self.subTest(config=config_path):
+                config = json.loads((root / config_path).read_text())
+                catalogs = [root / 'dungeons' / name for name in ('catalog.json', config['additionalDungeonCatalog'])]
+                entries = [d for path in catalogs for d in json.loads(path.read_text())]
+                ids = {d['id'] for d in entries}
+                self.assertEqual(len(ids), len(entries))
+                self.assertTrue(expected <= ids, expected - ids)
+                self.assertTrue(all(1 <= d['levels'][0] <= d['recommended'] <= d['levels'][1] <= 60 for d in entries))
+
+        for level in (13, 33, 39, 40, 42, 45, 46, 55, 59, 60):
+            with self.subTest(level=level):
+                heroes = self.roster(level)
+                page = add_dungeons(self.base, heroes, entries, self.snapshot(heroes))
+                for d in entries:
+                    fits = d['levels'][0] <= level <= d['levels'][1]
+                    self.assertEqual(f'id="pick-{d["id"]}"' in page, fits)
+                    self.assertEqual(f'id="dg-report-{d["id"]}"' in page, fits)
+
     def test_visible_dungeons_require_one_member_in_range(self):
         root = Path(__file__).parent / 'dungeons'
         catalog = json.loads((root / 'catalog.json').read_text())

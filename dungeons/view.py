@@ -232,7 +232,7 @@ def report(d, heroes, records):
     inside = metric(inside, 'Количество заданий каталога, которые начинаются внутри. Они не входят в показатель готовности до входа.')
     note = f'<p class="dg-run-note">{escape(d["note"])}</p>' if d.get('note') else ''
     return f'''<section class="dg-report dg-{d["id"]}" id="dg-report-{d["id"]}" data-report="{d["id"]}" aria-label="{escape(d["name"],quote=True)}">
-<header class="dg-report-head"><div><div class="dg-zone">{escape(d["zone"])} · {band}</div><h2>{escape(d["name"])}</h2><div class="dg-recommended">Для группы · {preferred}</div></div><div class="dg-total"><strong>{ready}</strong><span>полностью готовы</span></div></header>
+<header class="dg-report-head"><div><div class="dg-zone">{escape(d["zone"])} · {band}</div><h2>{escape(d["name"])}</h2><div class="dg-recommended">Для группы · {preferred}</div></div><div class="dg-total"><strong>{ready}</strong><span>готовы по квестам каталога</span></div></header>
 {note}<p class="dg-legend">До входа <b>{before}</b> · Внутри данжа <b>{inside}</b><span>Засчитаны взятые и сданные квесты для класса и расы героя.</span></p>
 <details class="dg-guide"><summary>Где взять квесты и начать цепочки</summary>{quest_groups(d["quests"])}<div class="dg-refs">{sources}</div></details>
 <div class="dg-colheads dg-line" aria-hidden="true"><span>Герой</span><span>До входа</span><span>Статус</span><span>Уровень</span></div>

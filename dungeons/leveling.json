@@ -1303,5 +1303,1116 @@
         ]
       }
     ]
+  },
+  {
+    "id": "kroldok",
+    "name": "Krol'dok Stronghold",
+    "zone": "Riverglades",
+    "levels": [
+      40,
+      45
+    ],
+    "recommended": 45,
+    "sources": [
+      "https://worldofwarcraft.blizzard.com/en-us/news/24301455/",
+      "https://www.icy-veins.com/wow-forever/krol-dok-stronghold-quests/",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 94975,
+        "name": "A Token of Vengeance",
+        "min": 38,
+        "inside": false,
+        "giver": "Da'grosh",
+        "place": "Riverglades · Krol'dok Stronghold Outskirts · 33.4, 38",
+        "faction": "Horde",
+        "how": "Собери у культистов 15 ушей.",
+        "prereqs": [
+          {
+            "id": 94768,
+            "name": "Bring Me His Head"
+          }
+        ]
+      },
+      {
+        "id": 94972,
+        "name": "Tome of Twilight",
+        "min": 39,
+        "inside": false,
+        "giver": "Tran'gul",
+        "place": "Riverglades · Rom'gar · 59.4, 44",
+        "faction": "Horde",
+        "how": "Забери книгу у Nar’gurk.",
+        "prereqs": [
+          {
+            "id": 94768,
+            "name": "Bring Me His Head"
+          },
+          {
+            "id": 95278,
+            "name": "It Is Time, Brother..."
+          }
+        ]
+      },
+      {
+        "id": 94968,
+        "name": "Eye of Mugg",
+        "min": 40,
+        "inside": false,
+        "giver": "Krom'rosh",
+        "place": "Riverglades · Rom'gar · 59.4, 45.6",
+        "faction": "Horde",
+        "how": "Добудь глаз у Overlord Mugg.",
+        "prereqs": [
+          {
+            "id": 94768,
+            "name": "Bring Me His Head"
+          },
+          {
+            "id": 95278,
+            "name": "It Is Time, Brother..."
+          }
+        ]
+      },
+      {
+        "id": 96771,
+        "name": "Vengeance of the Highborne",
+        "min": 37,
+        "inside": false,
+        "giver": "Ranath Nightstride",
+        "place": "Alterac Mountains · Dalaran · 17.8, 66",
+        "faction": "Alliance",
+        "how": "Победи Zalfan Moonshadow."
+      },
+      {
+        "id": 94983,
+        "name": "Twilight Mementos",
+        "min": 38,
+        "inside": false,
+        "giver": "Sergeant Riftan",
+        "place": "Riverglades · Twilight's Shroud · 30.6, 49",
+        "faction": "Alliance",
+        "how": "Собери восемь Twilight Bangles у культистов.",
+        "prereqs": [
+          {
+            "id": 94890,
+            "name": "Bring Me His Head"
+          }
+        ]
+      },
+      {
+        "id": 94984,
+        "name": "Tome of Twilight",
+        "min": 39,
+        "inside": false,
+        "giver": "Ashe Amberhall",
+        "place": "Riverglades · Farholde Keep · 66.6, 81",
+        "faction": "Alliance",
+        "how": "Забери книгу у Nar’gurk.",
+        "prereqs": [
+          {
+            "id": 94907,
+            "name": "A Small Favor"
+          }
+        ]
+      },
+      {
+        "id": 94982,
+        "name": "Eye of Mugg",
+        "min": 40,
+        "inside": false,
+        "giver": "Demar Brant",
+        "place": "Riverglades · Farholde Keep · 66.6, 81",
+        "faction": "Alliance",
+        "how": "Добудь глаз у Overlord Mugg.",
+        "prereqs": [
+          {
+            "id": 94890,
+            "name": "Bring Me His Head"
+          }
+        ]
+      },
+      {
+        "id": 94973,
+        "name": "Krol'dok Moulding",
+        "min": 38,
+        "inside": true,
+        "giver": "Tunk",
+        "place": "Krol'dok Stronghold · кузница",
+        "faction": "Horde",
+        "how": "Подбери литейную форму у Tunk возле кузницы. Она начинает цепочку на ключ от крепости."
+      },
+      {
+        "id": 94980,
+        "name": "Krol'dok Moulding",
+        "min": 38,
+        "inside": true,
+        "giver": "Tunk",
+        "place": "Krol'dok Stronghold · кузница",
+        "faction": "Alliance",
+        "how": "Подбери литейную форму у Tunk возле кузницы. Она начинает цепочку на ключ от крепости."
+      }
+    ]
+  },
+  {
+    "id": "uldaman",
+    "name": "Uldaman",
+    "zone": "Badlands",
+    "levels": [
+      41,
+      51
+    ],
+    "recommended": 42,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/uldaman",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 2418,
+        "name": "Power Stones",
+        "min": 30,
+        "inside": false,
+        "giver": "Rigglefuzz",
+        "place": "Badlands · 42, 52",
+        "how": "Собери камни силы у дворфов Shadowforge."
+      },
+      {
+        "id": 709,
+        "name": "Solution to Doom",
+        "min": 30,
+        "inside": false,
+        "giver": "Theldurin the Lost",
+        "place": "Badlands · 51, 76",
+        "how": "Найди Tablet of Ryun’eh на раскопках."
+      },
+      {
+        "id": 1360,
+        "name": "Reclaimed Treasures",
+        "min": 33,
+        "inside": false,
+        "giver": "Krom Stoutarm",
+        "place": "Ironforge · 74, 9",
+        "faction": "Alliance",
+        "how": "Найди в Ульдамане сокровище Крома."
+      },
+      {
+        "id": 2342,
+        "name": "Reclaimed Treasures",
+        "min": 33,
+        "inside": false,
+        "giver": "Patrick Garrett",
+        "place": "Undercity · 62, 48",
+        "faction": "Horde",
+        "how": "Забери семейное сокровище Гарретта."
+      },
+      {
+        "id": 2398,
+        "name": "The Lost Dwarves",
+        "min": 35,
+        "inside": false,
+        "giver": "Prospector Stormpike",
+        "place": "Ironforge · 75, 12",
+        "faction": "Alliance",
+        "how": "Разыщи пропавших дворфов."
+      },
+      {
+        "id": 2202,
+        "name": "Uldaman Reagent Run",
+        "min": 36,
+        "inside": false,
+        "giver": "Jarkal Mossmeld",
+        "place": "Badlands · Kargath · 3, 46",
+        "faction": "Horde",
+        "how": "Собери грибы в тоннелях Ульдамана.",
+        "prereqs": [
+          {
+            "id": 2258,
+            "name": "Badlands Reagent Run"
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "name": "Uldaman Reagent Run",
+        "min": 38,
+        "inside": false,
+        "giver": "Ghak Healtouch",
+        "place": "Loch Modan · Thelsamar · 37, 49",
+        "faction": "Alliance",
+        "how": "Собери грибы в тоннелях Ульдамана.",
+        "prereqs": [
+          {
+            "id": 2500,
+            "name": "Badlands Reagent Run"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "zf",
+    "name": "Zul'Farrak",
+    "zone": "Tanaris",
+    "levels": [
+      44,
+      54
+    ],
+    "recommended": 49,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/zulfarrak",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 3042,
+        "name": "Troll Temper",
+        "min": 40,
+        "inside": false,
+        "giver": "Trenton Lighthammer",
+        "place": "Tanaris · Gadgetzan · 51, 28",
+        "how": "Собери Troll Temper у троллей Sandfury."
+      },
+      {
+        "id": 2768,
+        "name": "Divino-matic Rod",
+        "min": 40,
+        "inside": false,
+        "giver": "Chief Engineer Bilgewhizzle",
+        "place": "Tanaris · Gadgetzan · 52, 28",
+        "how": "Верни инженерный жезл после боя на ступенях пирамиды."
+      },
+      {
+        "id": 2846,
+        "name": "Tiara of the Deep",
+        "min": 40,
+        "inside": false,
+        "giver": "Tabetha",
+        "place": "Dustwallow Marsh · 46, 57",
+        "how": "Верни Тиару глубин Табете."
+      },
+      {
+        "id": 2770,
+        "name": "Gahz'rilla",
+        "min": 40,
+        "inside": false,
+        "giver": "Wizzle Brassbolts",
+        "place": "Thousand Needles · 78, 77",
+        "how": "Добудь чешую Gahz’rilla."
+      },
+      {
+        "id": 96775,
+        "name": "Zum'rah's Head",
+        "min": 42,
+        "inside": false,
+        "giver": "Mazu'kon",
+        "place": "Mulgore · Skywatcher Plateau · 32, 21",
+        "faction": "Horde",
+        "how": "Принеси голову Zum’rah."
+      }
+    ]
+  },
+  {
+    "id": "maraudon",
+    "name": "Maraudon",
+    "zone": "Desolace",
+    "levels": [
+      46,
+      55
+    ],
+    "recommended": 51,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/maraudon",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 7028,
+        "name": "Twisted Evils",
+        "min": 41,
+        "inside": false,
+        "giver": "Willow",
+        "place": "Desolace · 62, 39",
+        "how": "Собери резные фигурки сатиров."
+      },
+      {
+        "id": 7068,
+        "name": "Shadowshard Fragments",
+        "min": 39,
+        "inside": false,
+        "giver": "Uthel'nay",
+        "place": "Orgrimmar · 39, 86",
+        "faction": "Horde",
+        "how": "Собери осколки у элементалей у входа."
+      },
+      {
+        "id": 7070,
+        "name": "Shadowshard Fragments",
+        "min": 39,
+        "inside": false,
+        "giver": "Archmage Tervosh",
+        "place": "Dustwallow Marsh · 66, 49",
+        "faction": "Alliance",
+        "how": "Собери осколки у элементалей у входа."
+      },
+      {
+        "id": 7064,
+        "name": "Corruption of Earth and Seed",
+        "min": 45,
+        "inside": false,
+        "giver": "Selendra",
+        "place": "Desolace · 26, 77",
+        "faction": "Horde",
+        "how": "Победи Princess Theradras."
+      },
+      {
+        "id": 7065,
+        "name": "Corruption of Earth and Seed",
+        "min": 45,
+        "inside": false,
+        "giver": "Keeper Marandis",
+        "place": "Desolace · Nijel's Point · 63, 10",
+        "faction": "Alliance",
+        "how": "Победи Princess Theradras."
+      },
+      {
+        "id": 7066,
+        "name": "Seed of Life",
+        "min": 39,
+        "inside": true,
+        "giver": "Zaetar's Spirit",
+        "place": "Maraudon",
+        "how": "После боя с принцессой поговори с духом Zaetar."
+      }
+    ]
+  },
+  {
+    "id": "alcaz",
+    "name": "Alcaz Prison",
+    "zone": "Dustwallow Marsh",
+    "levels": [
+      48,
+      53
+    ],
+    "recommended": 53,
+    "sources": [
+      "https://worldofwarcraft.blizzard.com/en-us/news/24301455/",
+      "https://foreverspec.com/dungeons/alcaz-prison/quests/",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location",
+      "https://wofwforever.com/en/dungeons/alcaz-prison/"
+    ],
+    "quests": [
+      {
+        "id": 96772,
+        "name": "The Dragon's Journal",
+        "min": 46,
+        "inside": false,
+        "giver": "Archmage Lan'dalock",
+        "place": "Alterac Mountains · Dalaran · 15.6, 73.6",
+        "faction": "Alliance",
+        "how": "Верни журнал из тюрьмы."
+      },
+      {
+        "id": 95309,
+        "name": "No Orc Left Behind",
+        "min": 48,
+        "inside": false,
+        "giver": "Sergeant Ulka",
+        "place": "Dustwallow Marsh · Alcaz Island · 70.2, 19.0",
+        "faction": "Horde",
+        "how": "Найди Commander Folkar в тюрьме.",
+        "prereqs": [
+          {
+            "id": 95283,
+            "name": "The Missing Kor'kron",
+            "giver": "Eitrigg",
+            "place": "Orgrimmar · Valley of Wisdom · 34.2, 39.0"
+          },
+          {
+            "id": 95284,
+            "name": "The Elite of the Elite",
+            "giver": "Nazeer Bloodpike",
+            "place": "Dustwallow Marsh · Brackenwall Village · 35.2, 30.6"
+          },
+          {
+            "id": 95285,
+            "name": "Right Place, Wrong Time",
+            "giver": "Sergeant Ulka",
+            "place": "Dustwallow Marsh · Alcaz Island · 70.2, 19.0"
+          }
+        ]
+      },
+      {
+        "id": 96332,
+        "name": "A Little Payback",
+        "min": 48,
+        "inside": false,
+        "giver": "Sergeant Ulka",
+        "place": "Dustwallow Marsh · Alcaz Island · 70.2, 19.0",
+        "faction": "Horde",
+        "how": "Убей солдат и чародеек наг и принеси голову Tidemistress Ca’zass.",
+        "prereqs": [
+          {
+            "id": 95283,
+            "name": "The Missing Kor'kron",
+            "giver": "Eitrigg",
+            "place": "Orgrimmar · Valley of Wisdom · 34.2, 39.0"
+          },
+          {
+            "id": 95284,
+            "name": "The Elite of the Elite",
+            "giver": "Nazeer Bloodpike",
+            "place": "Dustwallow Marsh · Brackenwall Village · 35.2, 30.6"
+          },
+          {
+            "id": 95285,
+            "name": "Right Place, Wrong Time",
+            "giver": "Sergeant Ulka",
+            "place": "Dustwallow Marsh · Alcaz Island · 70.2, 19.0"
+          }
+        ]
+      },
+      {
+        "id": 96335,
+        "name": "The Man in the Iron Chains",
+        "min": 48,
+        "inside": true,
+        "giver": "Mason Connery",
+        "place": "Alcaz Prison",
+        "how": "Поговори с пленником после последнего босса, оставив The Questioner в живых."
+      }
+    ]
+  },
+  {
+    "id": "st",
+    "name": "Sunken Temple",
+    "zone": "Swamp of Sorrows",
+    "levels": [
+      50,
+      60
+    ],
+    "recommended": 51,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/sunken-temple",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 1446,
+        "name": "Jammal'an the Prophet",
+        "min": 38,
+        "inside": false,
+        "giver": "Atal'ai Exile",
+        "place": "The Hinterlands · 33, 75",
+        "how": "Принеси голову Jammal’an."
+      },
+      {
+        "id": 3373,
+        "name": "The Essence of Eranikus",
+        "min": 48,
+        "inside": true,
+        "giver": "Essence of Eranikus",
+        "place": "Sunken Temple · Shade of Eranikus",
+        "how": "Подбери Essence of Eranikus после боя с его тенью."
+      }
+    ]
+  },
+  {
+    "id": "brd",
+    "name": "Blackrock Depths",
+    "zone": "Blackrock Mountain",
+    "levels": [
+      52,
+      60
+    ],
+    "recommended": 55,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/blackrock-depths",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 4081,
+        "name": "KILL ON SIGHT: Dark Iron Dwarves",
+        "min": 48,
+        "inside": false,
+        "giver": "WANTED",
+        "place": "Badlands · Kargath · 4, 47",
+        "faction": "Horde",
+        "how": "Победи дворфов из списка на доске объявлений."
+      },
+      {
+        "id": 4286,
+        "name": "The Good Stuff",
+        "min": 50,
+        "inside": false,
+        "giver": "Oralius",
+        "place": "Burning Steppes · Morgan's Vigil · 84, 68",
+        "faction": "Alliance",
+        "how": "Добудь поясные сумки дворфов."
+      },
+      {
+        "id": 4123,
+        "name": "The Heart of the Mountain",
+        "min": 50,
+        "inside": false,
+        "giver": "Maxwort Uberglint",
+        "place": "Burning Steppes · Flame Crest · 65, 23",
+        "how": "Найди Heart of the Mountain в хранилище."
+      },
+      {
+        "id": 7848,
+        "name": "Attunement to the Core",
+        "min": 55,
+        "inside": false,
+        "giver": "Lothos Riftwaker",
+        "place": "Blackrock Mountain",
+        "how": "Добудь Core Fragment у портала в Molten Core."
+      }
+    ]
+  },
+  {
+    "id": "dm-east",
+    "name": "Dire Maul: East",
+    "zone": "Feralas",
+    "levels": [
+      54,
+      60
+    ],
+    "recommended": 58,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/dire-maul",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 7441,
+        "name": "Pusillin and the Elder Azj'Tordin",
+        "min": 54,
+        "inside": false,
+        "giver": "Azj'Tordin",
+        "place": "Feralas · 76, 37",
+        "how": "Найди Pusillin и верни книгу старейшины."
+      },
+      {
+        "id": 7488,
+        "name": "Lethtendris's Web",
+        "min": 54,
+        "inside": false,
+        "giver": "Latronicus Moonspear",
+        "place": "Feralas · Feathermoon Stronghold · 30, 46",
+        "faction": "Alliance",
+        "how": "Принеси паутину Lethtendris."
+      },
+      {
+        "id": 7489,
+        "name": "Lethtendris's Web",
+        "min": 54,
+        "inside": false,
+        "giver": "Talo Thornhoof",
+        "place": "Feralas · Camp Mojache · 76, 43",
+        "faction": "Horde",
+        "how": "Принеси паутину Lethtendris."
+      }
+    ]
+  },
+  {
+    "id": "lbrs",
+    "name": "Lower Blackrock Spire",
+    "zone": "Blackrock Mountain",
+    "levels": [
+      55,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/blackrock-spire",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 4724,
+        "name": "The Pack Mistress",
+        "min": 55,
+        "inside": false,
+        "giver": "Galamav the Marksman",
+        "place": "Badlands · 6, 47",
+        "faction": "Horde",
+        "how": "Победи Halycon."
+      },
+      {
+        "id": 4701,
+        "name": "Put Her Down",
+        "min": 55,
+        "inside": false,
+        "giver": "Helendis Riverhorn",
+        "place": "Burning Steppes · Morgan's Vigil · 65, 69",
+        "faction": "Alliance",
+        "how": "Победи Halycon."
+      },
+      {
+        "id": 4729,
+        "name": "Kibler's Exotic Pets",
+        "min": 55,
+        "inside": false,
+        "giver": "Kibler",
+        "place": "Burning Steppes · Flame Crest · 65, 21",
+        "how": "Принеси щенка ворга из нижнего крыла."
+      },
+      {
+        "id": 4862,
+        "name": "En-Ay-Es-Tee-Why",
+        "min": 55,
+        "inside": false,
+        "giver": "Kibler",
+        "place": "Burning Steppes · Flame Crest · 65, 21",
+        "how": "Собери яйца пауков для Kibler."
+      },
+      {
+        "id": 4981,
+        "name": "Operative Bijou",
+        "min": 55,
+        "inside": false,
+        "giver": "Lexlort",
+        "place": "Badlands · Kargath · 5, 47",
+        "faction": "Horde",
+        "how": "Найди Bijou в нижнем крыле."
+      }
+    ]
+  },
+  {
+    "id": "blackmaw",
+    "name": "Blackmaw Hold",
+    "zone": "Azshara",
+    "levels": [
+      55,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://worldofwarcraft.blizzard.com/en-us/news/24301455/",
+      "https://mobalytics.gg/wow-forever/dungeons/blackmaw-hold-dungeon-quests",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 92069,
+        "name": "Claws That Rend, Tusks that Gore",
+        "min": 45,
+        "inside": false,
+        "giver": "Ogtinc",
+        "place": "Azshara · 42.4, 42.6",
+        "how": "Добудь для Ogtinc когти и клыки в Blackmaw Hold."
+      },
+      {
+        "id": 92066,
+        "name": "The Twin Bears",
+        "min": 47,
+        "inside": false,
+        "giver": "Lorekeeper Nok",
+        "place": "Azshara · Ursolan · 41.4, 20.0",
+        "how": "Найди тотемы Урсока и Урсола и верни их Lorekeeper Nok."
+      },
+      {
+        "id": 97327,
+        "name": "Blackmaw Pouches",
+        "min": 55,
+        "inside": false,
+        "giver": "Ekkal",
+        "place": "Azshara · Ruins of Eldarath",
+        "how": "Собери сумки фурболгов."
+      },
+      {
+        "id": 92070,
+        "name": "A Lost Memento",
+        "min": 47,
+        "inside": true,
+        "giver": "Feathered Charm Necklace",
+        "place": "Blackmaw Hold",
+        "how": "Подбери ожерелье, которое начинает задание."
+      }
+    ]
+  },
+  {
+    "id": "dm-west",
+    "name": "Dire Maul: West",
+    "zone": "Feralas",
+    "levels": [
+      56,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/dire-maul",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location",
+      "https://www.warcrafttavern.com/wow-classic/guides/dire-maul-west"
+    ],
+    "quests": [
+      {
+        "id": 7481,
+        "name": "Elven Legends",
+        "min": 54,
+        "inside": false,
+        "giver": "Sage Korolusk",
+        "place": "Feralas · Camp Mojache · 74, 43",
+        "faction": "Horde",
+        "how": "Найди останки Kariel Winthalus в библиотеке."
+      },
+      {
+        "id": 7482,
+        "name": "Elven Legends",
+        "min": 54,
+        "inside": false,
+        "giver": "Scholar Runethorn",
+        "place": "Feralas · Feathermoon Stronghold · 31, 43",
+        "faction": "Alliance",
+        "how": "Найди останки Kariel Winthalus в библиотеке."
+      },
+      {
+        "id": 7461,
+        "name": "The Madness Within",
+        "min": 56,
+        "inside": true,
+        "giver": "Shen'dralar Ancient",
+        "place": "Dire Maul",
+        "how": "Убей Immol’thar и Prince Tortheldrin."
+      }
+    ]
+  },
+  {
+    "id": "dm-north",
+    "name": "Dire Maul: North",
+    "zone": "Feralas",
+    "levels": [
+      56,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://www.wowhead.com/forever/guide/dire-maul-gordoks-commons-north-dungeon-overview-location-rewards",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 7481,
+        "name": "Elven Legends",
+        "min": 54,
+        "inside": false,
+        "giver": "Sage Korolusk",
+        "place": "Feralas · Camp Mojache · 74, 43",
+        "faction": "Horde",
+        "how": "Найди останки Kariel Winthalus в библиотеке."
+      },
+      {
+        "id": 7482,
+        "name": "Elven Legends",
+        "min": 54,
+        "inside": false,
+        "giver": "Scholar Runethorn",
+        "place": "Feralas · Feathermoon Stronghold · 31, 43",
+        "faction": "Alliance",
+        "how": "Найди останки Kariel Winthalus в библиотеке."
+      },
+      {
+        "id": 5525,
+        "name": "Free Knot!",
+        "min": 56,
+        "inside": true,
+        "giver": "Knot Thimblejack",
+        "place": "Dire Maul",
+        "how": "Освободи Knot Thimblejack с помощью Gordok Shackle Key."
+      },
+      {
+        "id": 5518,
+        "name": "The Gordok Ogre Suit",
+        "min": 56,
+        "inside": true,
+        "giver": "Knot Thimblejack",
+        "place": "Dire Maul",
+        "how": "Собери материалы для маскировки под огра."
+      }
+    ]
+  },
+  {
+    "id": "shapers",
+    "name": "Shaper's Terrace",
+    "zone": "Un'Goro Crater",
+    "levels": [
+      58,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://worldofwarcraft.blizzard.com/en-us/news/24301455/",
+      "https://www.method.gg/wow-forever/dungeons/shapers-terrace",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 95924,
+        "name": "Panic at the Digsite",
+        "min": 55,
+        "inside": false,
+        "faction": "Alliance",
+        "giver": "Curator Thorius",
+        "place": "Ironforge · Hall of Explorers",
+        "how": "Убей Venomridge и равазавров у раскопок."
+      },
+      {
+        "id": 95925,
+        "name": "Mapping the Way Forward",
+        "min": 55,
+        "inside": false,
+        "faction": "Alliance",
+        "giver": "Curator Thorius",
+        "place": "Ironforge · Hall of Explorers",
+        "how": "Отметь ориентиры в подземелье на карте исследователя."
+      },
+      {
+        "id": 95790,
+        "name": "Digestible Research",
+        "min": 55,
+        "inside": true,
+        "faction": "Alliance",
+        "giver": "Находка у входа",
+        "place": "Shaper's Terrace · сразу за порталом",
+        "how": "Собери 15 страниц журнала для Curator Thorius."
+      },
+      {
+        "id": 95928,
+        "name": "Crystalline Elements",
+        "min": 55,
+        "inside": false,
+        "faction": "Horde",
+        "giver": "Mayena Earthseeker",
+        "place": "Mulgore · Skywatcher Plateau",
+        "how": "Собери четыре разных стихийных кристалла."
+      },
+      {
+        "id": 97049,
+        "name": "Essence of Seeping Slimes",
+        "min": 55,
+        "inside": false,
+        "faction": "Horde",
+        "giver": "Chemist Fuely",
+        "place": "Undercity · The Apothecarium",
+        "how": "Собери восемь образцов эссенции слизи."
+      },
+      {
+        "id": 95926,
+        "name": "The Dark Crystal",
+        "min": 55,
+        "inside": false,
+        "faction": "Horde",
+        "giver": "Master Apothecary Faranell",
+        "place": "Undercity · The Apothecarium",
+        "how": "Подбери обломок рядом с Achromatic Crystal."
+      }
+    ]
+  },
+  {
+    "id": "scholo",
+    "name": "Scholomance",
+    "zone": "Western Plaguelands",
+    "levels": [
+      58,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/scholomance",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 5341,
+        "name": "Barov Family Fortune",
+        "min": 52,
+        "inside": false,
+        "giver": "Alexi Barov",
+        "place": "Tirisfal Glades · The Bulwark · 83, 71",
+        "faction": "Horde",
+        "how": "Найди четыре документа семьи Barov."
+      },
+      {
+        "id": 5343,
+        "name": "Barov Family Fortune",
+        "min": 52,
+        "inside": false,
+        "giver": "Weldon Barov",
+        "place": "Western Plaguelands · Chillwind Camp · 43, 83",
+        "faction": "Alliance",
+        "how": "Найди четыре документа семьи Barov."
+      },
+      {
+        "id": 5529,
+        "name": "Plagued Hatchlings",
+        "min": 55,
+        "inside": false,
+        "giver": "Betina Bigglezink",
+        "place": "Eastern Plaguelands · Light's Hope Chapel · 81, 59",
+        "how": "Убей заражённых дракончиков."
+      },
+      {
+        "id": 5382,
+        "name": "Doctor Theolen Krastinov, the Butcher",
+        "min": 55,
+        "inside": false,
+        "giver": "Eva Sarkhoff",
+        "place": "Western Plaguelands · Caer Darrow · 70, 73",
+        "how": "Победи доктора Krastinov и сожги останки семьи Sarkhoff."
+      }
+    ]
+  },
+  {
+    "id": "strat-main",
+    "name": "Stratholme: Main Gate",
+    "zone": "Eastern Plaguelands",
+    "levels": [
+      58,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/stratholme",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 5251,
+        "name": "The Archivist",
+        "min": 55,
+        "inside": false,
+        "giver": "Duke Nicholas Zverenhoff",
+        "place": "Eastern Plaguelands · Light's Hope Chapel · 81, 59",
+        "how": "Найди Archivist Galford и уничтожь архив."
+      },
+      {
+        "id": 5243,
+        "name": "Houses of the Holy",
+        "min": 55,
+        "inside": false,
+        "giver": "Leonid Barthalomew the Revered",
+        "place": "Eastern Plaguelands · Light's Hope Chapel · 81, 57",
+        "how": "Обыщи ящики с припасами в поисках святой воды."
+      },
+      {
+        "id": 5214,
+        "name": "The Great Ezra Grimm",
+        "min": 55,
+        "inside": false,
+        "giver": "Smokey LaRue",
+        "place": "Eastern Plaguelands · Light's Hope Chapel · 80, 58",
+        "how": "Забери коробку табака в лавке Эзры Гримма в Стратхольме."
+      }
+    ]
+  },
+  {
+    "id": "strat-service",
+    "name": "Stratholme: Service Gate",
+    "zone": "Eastern Plaguelands",
+    "levels": [
+      58,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/stratholme",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 5212,
+        "name": "The Flesh Does Not Lie",
+        "min": 55,
+        "inside": false,
+        "giver": "Betina Bigglezink",
+        "place": "Eastern Plaguelands · Light's Hope Chapel · 81, 59",
+        "how": "Добудь образцы плоти у нежити."
+      },
+      {
+        "id": 5213,
+        "name": "The Active Agent",
+        "min": 55,
+        "inside": false,
+        "giver": "Betina Bigglezink",
+        "place": "Eastern Plaguelands · Light's Hope Chapel · 81, 59",
+        "how": "Найди реагент в зиккурате.",
+        "prereqs": [
+          {
+            "id": 5212,
+            "name": "The Flesh Does Not Lie"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ubrs",
+    "name": "Upper Blackrock Spire",
+    "zone": "Blackrock Mountain",
+    "levels": [
+      59,
+      60
+    ],
+    "recommended": 60,
+    "sources": [
+      "https://wowforevertalent.com/dungeons/",
+      "https://wowsod.pro/wow-forever/dungeon-quests/blackrock-spire",
+      "https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location"
+    ],
+    "quests": [
+      {
+        "id": 4768,
+        "name": "The Darkstone Tablet",
+        "min": 57,
+        "inside": false,
+        "giver": "Shadowmage Vivian Lagrave",
+        "place": "Badlands · Kargath · 3, 48",
+        "faction": "Horde",
+        "how": "Забери табличку в верхнем крыле."
+      },
+      {
+        "id": 4764,
+        "name": "Doomrigger's Clasp",
+        "min": 57,
+        "inside": false,
+        "giver": "Mayara Brightwing",
+        "place": "Burning Steppes · Morgan's Vigil · 84, 69",
+        "faction": "Alliance",
+        "how": "Найди застёжку в верхнем крыле."
+      },
+      {
+        "id": 7761,
+        "name": "Blackhand's Command",
+        "min": 55,
+        "inside": false,
+        "giver": "Blackhand's Command",
+        "place": "Blackrock Mountain · Scarshield Quartermaster",
+        "how": "Найди приказ у Scarshield Quartermaster у входа. За Drakkisath прикоснись к сфере."
+      },
+      {
+        "id": 5160,
+        "name": "The Matron Protectorate",
+        "min": 57,
+        "inside": true,
+        "giver": "Awbee",
+        "place": "Blackrock Spire",
+        "how": "После боя на арене поговори с Awbee."
+      }
+    ]
   }
 ]
