@@ -7,7 +7,7 @@ function project(h, r, changes) {
   const delta = stat => raw[stat] || 0;
   const rates = STAT_RATES.classes[h.cls];
   const manaUser = !['Rogue','Warrior'].includes(h.cls);
-  const hasShield = h.gear.offhand?.type === 'Shield';
+  const hasShield = h.gear.offhand?.type === 'Shield' || (r.slot === 'offhand' && r.type === 'Shield');
   const agi = delta('Agility'), str = delta('Strength'), spirit = delta('Spirit');
   const int = effectiveAttributeChange(h.attributes.INTELLECT,delta('Intellect'),h.modifiers.intellect);
   const resource = (attr, change, perPoint, flat, multiplier) => {
@@ -30,7 +30,7 @@ function project(h, r, changes) {
     hit:delta('Hit'), weapon:delta('DPS')*(r.type==='Wand' ? h.modifiers.wand : 1),
     mp5:manaUser ? delta('Mana Regeneration per 5 sec') : 0, hp5:delta('Health Per 5 Sec.'),
     block:hasShield ? delta('Block') : 0, blockValue:hasShield ? delta('Shield Block') : 0,
-    parry:Number.isFinite(h.parry) ? Math.max(0,h.parry+delta('Parry'))-h.parry : (delta('Parry') ? null : 0),
+    dodge:delta('Dodge'), parry:Number.isFinite(h.parry) ? Math.max(0,h.parry+delta('Parry'))-h.parry : (delta('Parry') ? null : 0),
     defense:delta('Defense'), spirit, manaUser
   };
   for (const school of schools) p[school]=p.damage+delta(school+' Damage');
@@ -47,8 +47,8 @@ function project(h, r, changes) {
   else { add('к урону заклинаний',p.damage); add('к исцелению',p.healing); }
   add('к меткости до порога',p.hit,' п.п.');
   add(r.type==='Wand'?'DPS при стрельбе жезлом':'DPS оружия',p.weapon);
-  add('к защите',p.defense); add('к рейтингу блока',p.block); add('к величине блока',p.blockValue);
-  add('к шансу парирования',p.parry,' п.п.');
+  add('к защите',p.defense); add('к шансу блока',p.block,' п.п.'); add('к величине блока',p.blockValue);
+  add('к шансу парирования',p.parry,' п.п.'); add('к шансу уклонения',p.dodge,' п.п.');
   for (const school of schools) {
     add(school+' Damage',delta(school+' Damage')); add(school+' Resistance',delta(school+' Resistance'));
   }

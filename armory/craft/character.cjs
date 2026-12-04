@@ -1,5 +1,7 @@
 const {healthProfile} = require('./resources.cjs');
 
+const shieldBlock = require('../shield-block.json');
+
 function armoryItem(item) {
   const stats = {}, flags = [];
   for (const {type, value} of item.stats || []) {
@@ -7,7 +9,12 @@ function armoryItem(item) {
   }
   if (item.armor) stats.Armor = item.armor.value;
   if (item.weapon?.dps) stats.DPS = item.weapon.dps.value;
-  if (item.shield_block) stats['Shield Block'] = item.shield_block.value;
+  if (item.item_subclass?.name === 'Shield') {
+    // The armory's shield_block field can exceed the tooltip value by orders of magnitude.
+    const value = item.verifiedShieldBlock ?? shieldBlock[item.id];
+    if (Number.isFinite(value) && value>0) stats['Shield Block'] = (stats['Shield Block'] || 0) + value;
+    else flags.push('неизвестна базовая величина блока щита');
+  }
   let setBonus = '';
   if (item.set) {
     const count = item.set.items?.filter(part => part.is_equipped).length;
@@ -33,7 +40,7 @@ function armoryItem(item) {
       }
     } else flags.push('не оценены чары «'+(label || 'неизвестно')+'»');
   }
-  return {id:item.id, name:item.name, type:item.item_subclass?.name, stats, flags, setBonus, school:item.weapon?.damage?.damage_class?.type};
+  return {id:item.id, name:item.name, type:item.item_subclass?.name, inventory:item.inventory_type?.name, stats, flags, setBonus, school:item.weapon?.damage?.damage_class?.type};
 }
 
 function armoryHero(entry) {
@@ -60,7 +67,12 @@ function armoryHero(entry) {
   };
   const aliases = {'Elemental Combat':'Elemental', 'Shadow Magic':'Shadow', 'Holy Combat':'Holy', 'Feral':'Feral Combat'};
   const trees = Object.fromEntries((c.specs || []).map(t => [aliases[t.name] || t.name, t.spentPoints || 0]));
-  return {key:c.slug, name:entry.name, owner:entry.owner, cls:c.class?.name, level:c.level, gear, attributes, health:healthProfile(c), parry, modifiers, talents:{trees, learned}};
+  const professions = {};
+  for (const skill of [...(c.professions?.primaries || []), ...(c.professions?.secondaries || [])]) {
+    const points = (skill.tiers || []).map(t => t.skillPoints).filter(Number.isFinite);
+    if (points.length) professions[skill.name] = Math.max(...points);
+  }
+  return {professions, key:c.slug, name:entry.name, owner:entry.owner, cls:c.class?.name, level:c.level, gear, attributes, health:healthProfile(c), parry, modifiers, talents:{trees, learned}};
 }
 
 module.exports = armoryHero;

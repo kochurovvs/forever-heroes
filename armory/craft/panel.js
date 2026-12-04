@@ -1,6 +1,6 @@
 function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[]) {
   const slots = {head:'Head',neck:'Neck',shoulder:'Shoulders',back:'Back',chest:'Chest',wrist:'Wrist',hand:'Hands',waist:'Waist',leg:'Legs',foot:'Feet',weapon:'Main Hand',offhand:'Off Hand',ranged:'Ranged'};
-  const chances = new Set(['Hit','Critical Strike','Parry']);
+  const chances = new Set(['Hit','Critical Strike','Parry','Block','Dodge']);
   const decimal=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
   const signed=n=>(n<0?'−':'+')+decimal.format(Math.abs(n));
   const icon=key=>{
@@ -135,7 +135,7 @@ function createGuildCraft(matches,armoryAssets,html,reagentHelp=[],utilityHelp=[
       '<div class="wc-tip-label">Рекомендуемая замена · '+html(m.r.slotLabel || slots[m.r.slot])+'</div>'+verdictText(verdictFor(m))+
       '<div class="wc-tip-current"><span class="wc-tip-label">Сейчас надето</span> '+html(m.old?.name||'Пустой слот')+'</div>':'';
     return title+'<div class="wc-why">'+html(m.why)+'</div>'+
-      (full?line('На предмете ·',deltas(raw)):'')+
+      (full && raw.length?line('На предмете ·',deltas(raw)):'')+
       (m.effects.length?line('На герое ·',deltas(m.effects)):(!full?line('На предмете ·',deltas(raw)):''))+
       (m.note?'<div class="wc-talent">'+html(m.note)+'</div>':'')+
       (m.old?.setBonus?line('При снятии ·',html(m.old.setBonus)):'')+

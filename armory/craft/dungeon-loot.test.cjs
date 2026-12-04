@@ -81,3 +81,86 @@ test('Naga Heartpiercer is a BFD alternative to Privateer Musket on base stats a
   ranged.weapon.dps.value = 20;
   assert.equal(bow(), undefined);
 });
+
+test('weapon eligibility follows Forever class skills, both hands and the polearm training level', () => {
+  const {weaponSlots, comparableRanged, canWearArmor} = require('./equipment.cjs');
+  const sword = {type:'Sword',inventory:'One-Hand',stats:{DPS:12}};
+  const h = {cls:'Warrior',level:27,gear:{weapon:sword,offhand:sword}};
+  const slots = (type,inventory) => weaponSlots(h,{type,inventory});
+  assert.deepEqual(slots('Mace','One-Hand'),['weapon','offhand']);
+  assert.deepEqual(slots('Mace','Main Hand'),['weapon']);
+  assert.deepEqual(slots('Mace','Off Hand'),['offhand']);
+  assert.deepEqual(slots('Axe','Two-Hand'),[]);
+  h.gear.offhand={type:'Shield',stats:{Armor:300}};
+  assert.deepEqual(slots('Mace','One-Hand'),['weapon']);
+  delete h.gear.offhand;
+  h.cls='Druid';h.level=19;
+  assert.deepEqual(slots('Sword','Main Hand'),[]);
+  assert.deepEqual(slots('Polearm','Two-Hand'),[]);
+  h.level=20;
+  assert.deepEqual(slots('Polearm','Two-Hand'),['weapon']);
+  h.cls='Rogue';
+  assert.deepEqual(slots('Axe','One-Hand'),['weapon']);
+  assert.deepEqual(slots('Axe','Two-Hand'),[]);
+  h.gear.ranged={type:'Thrown',stats:{DPS:5}};
+  assert.ok(comparableRanged(h,{type:'Bow',stats:{DPS:6}}));
+  h.cls='Hunter';h.gear.ranged={type:'Gun',stats:{DPS:5}};
+  assert.equal(comparableRanged(h,{type:'Thrown',stats:{DPS:10}}),false);
+  assert.ok(canWearArmor(h,'Cloth'));assert.equal(canWearArmor(h,'Mail'),false);
+  h.level=40;
+  assert.ok(canWearArmor(h,'Mail'));assert.equal(canWearArmor(h,'Plate'),false);
+});
+
+test('frills and effect-only loot fill valid empty slots without assigning an invented DPS', () => {
+  const c={slug:'caster',class:{name:'Priest'},level:60,
+    gear:{weapon:{id:123,name:'Mace',inventory_type:{name:'Main Hand'},item_subclass:{name:'Mace'},weapon:{dps:{value:8}}}}};
+  const get=(dg,id)=>Object.values(build([{status:'ok',character:c}],[dg]).dungeons[dg].caster.opts).flat().find(r=>r.id===id);
+  assert.deepEqual(build.targetSlots({level:60,cls:'Priest'},c.gear,{level:1,slot:'offhand',inventory:'Held In Off-hand'},1),['offhand']);
+  c.gear.weapon.inventory_type.name='Two-Hand';
+  assert.deepEqual(build.targetSlots({level:60,cls:'Priest'},c.gear,{level:1,slot:'offhand',inventory:'Held In Off-hand'},1),[]);
+  assert.deepEqual(get('bfd',273840).changes,[]);
+  c.gear.leftTrinket=c.gear.rightTrinket={name:'Existing trinket',id:9000};
+  assert.equal(get('bfd',273840),undefined);
+  const dungeon=Object.keys(sources).find(k=>sources[k][22395]);
+  assert.equal(get(dungeon,22395),undefined);
+  c.class.name='Shaman';
+  assert.equal(get(dungeon,22395)?.slot,'ranged');
+  c.gear.ranged={name:'Current totem',id:11};
+  assert.equal(get(dungeon,22395),undefined);
+});
+
+test('only a verified repeatable item can also be offered for the other ring slot', () => {
+  const c={slug:'test',class:{name:'Warrior'},level:60,gear:{},
+    stats:{overview:[{enum:'STAMINA',value:{value:90}}]},
+    specs:[{name:'Arms',spentPoints:5,talents:[{name:'Deflection',rank:5}]}]};
+  function otherRing(id) {
+    c.gear.leftFinger={id,name:items[id].name};
+    const dg=Object.keys(sources).find(d=>sources[d][id]);
+    const hero=build([{status:'ok',character:c}],[dg]).dungeons[dg].test;
+    assert.equal(hero.owned.leftFinger.id,id);
+    return hero.opts.rightFinger?.find(r=>r.id===id);
+  }
+  assert.equal(otherRing(13098)?.id,13098);
+  assert.equal(otherRing(6463),undefined);
+});
+
+test('profession requirements, the actual amount blocked and audited catalog fields survive the pipeline', () => {
+  const normalize=require('./character.cjs');
+  const raw={name:'Mirror',id:271213,item_subclass:{name:'Shield'},shield_block:{value:1367}};
+  const c={level:30,class:{name:'Shaman'},gear:{offhand:raw},professions:{primaries:[{name:'Engineering',tiers:[{skillPoints:74}]}]}};
+  const hero=()=>normalize({status:'ok',character:c});
+  assert.equal(hero().gear.offhand.stats['Shield Block'],11);
+  assert.deepEqual(build.targetSlots(hero(),c.gear,items[9508],9508),[]);
+  c.professions.primaries[0].tiers[0].skillPoints=75;
+  assert.deepEqual(build.targetSlots(hero(),c.gear,items[9508],9508),['chest']);
+  raw.id=999999;
+  assert.equal(hero().gear.offhand.stats['Shield Block'],undefined);
+  assert.match(hero().gear.offhand.flags.join(' '),/величина блока/);
+  const blocks=require('../shield-block.json');
+  for(const [id,item] of Object.entries(items)) {
+    if(item.type==='Shield') assert.equal(item.stats['Shield Block'],blocks[id],item.name);
+    if(item.allowSecond) assert.ok(['ring','trinket'].includes(item.slot) || item.inventory==='One-Hand');
+  }
+  assert.match(items[6472].bonusNote,/36 ед. урона природы/);
+  assert.equal(items[10410].setName,'Embrace of the Viper');
+});

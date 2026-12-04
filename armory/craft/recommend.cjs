@@ -4,16 +4,10 @@ const project = require('./effects.cjs');
 const armoryHero = require('./character.cjs');
 const {staminaUnits} = require('./resources.cjs');
 
-const armorTypes = {Warrior:'Mail',Paladin:'Mail',Rogue:'Leather',Hunter:'Leather',Druid:'Leather',Shaman:'Leather',Mage:'Cloth',Priest:'Cloth',Warlock:'Cloth'};
+const {canWearArmor, comparableRanged, meetsProfession} = require('./equipment.cjs');
 const minimumGainToLoss = 1.25;
-const hunterRangedWeapons = new Set(['Bow','Gun','Crossbow']);
-
-function comparableRanged(h, item) {
-  const old = h.gear.ranged;
-  if (old?.type && old.type === item.type) return true;
-  return h.cls === 'Hunter' && hunterRangedWeapons.has(old?.type) && hunterRangedWeapons.has(item.type) &&
-    old.stats?.DPS > 0 && item.stats?.DPS > 0;
-}
+// Catalog chances are percentage points. Armory stats and the project's scales use rating points.
+const perPercent = {Hit:10, 'Critical Strike':14, Dodge:12, Parry:15, Block:5};
 
 // Pawn screens mixed trades and breaks ties. The action profile determines the verdict.
 function fallbackWeights(h) {
@@ -28,22 +22,16 @@ function fallbackWeights(h) {
   return scale;
 }
 function wearable(h,r) {
-  if (h.level<r.level || !r.slot) return false;
+  if (h.level<r.level || !r.slot || !meetsProfession(h,r)) return false;
   if (r.slot==='back') return true;
-  if (r.slot==='ranged') {
-    if (r.type==='Wand') return ['Mage','Priest','Warlock'].includes(h.cls) && (!h.gear.ranged || comparableRanged(h,r));
-    if (h.cls==='Hunter') return hunterRangedWeapons.has(r.type) && comparableRanged(h,r);
-    return r.type==='Gun' && ['Warrior','Rogue'].includes(h.cls) && comparableRanged(h,r);
-  }
-  let type=armorTypes[h.cls];
-  if (h.level>=40 && ['Hunter','Shaman'].includes(h.cls)) type='Mail';
-  if (h.level>=40 && ['Warrior','Paladin'].includes(h.cls)) type='Plate';
-  return r.type===type;
+  if (r.slot==='ranged') return comparableRanged(h,r);
+  return canWearArmor(h,r.type);
 }
 function statsPair(old,r) {
   const before={...old?.stats}, after={...r.stats};
-  // Equipped Blizzard hit ratings and Forever catalog chance values use different units.
-  if (before.Hit) before.Hit/=10;
+  for (const [stat, rating] of Object.entries(perPercent)) {
+    if (before[stat]) before[stat]/=rating;
+  }
   if (before['Spell Damage'] || after['Spell Damage'] || before['Spell Healing'] || after['Spell Healing']) {
     for (const stats of [before,after]) {
       if (stats['Spell Healing'] && stats['Spell Damage']===undefined) stats['Spell Damage']=Math.round(stats['Spell Healing']/3);
@@ -66,7 +54,7 @@ const projectedLossAxes = {
   'Critical Strike':['physicalCrit','spellCrit'], 'Spell Power':['damage','healing'],
   'Spell Damage':['damage'], 'Spell Healing':['healing'], Hit:['hit'], DPS:['weapon'],
   'Mana Regeneration per 5 sec':['mp5'], 'Health Per 5 Sec.':['hp5'],
-  Block:['block'], 'Shield Block':['blockValue'], Parry:['parry'], Defense:['defense']
+  Dodge:['dodge'], Block:['block'], 'Shield Block':['blockValue'], Parry:['parry'], Defense:['defense']
 };
 const weightKey = (stat,r) => stat==='DPS' ? (r.slot==='ranged'?'Ranged DPS':'Melee DPS') : stat;
 function hasUnpricedLoss(h,r,changes,scale) {
@@ -78,7 +66,7 @@ function hasUnpricedLoss(h,r,changes,scale) {
         Object.hasOwn(scale,'Spell Power') && scale['Spell Power']===0) return false;
     let axes=Object.hasOwn(projectedLossAxes,stat) ? projectedLossAxes[stat] : null;
     const school=/^(Fire|Frost|Arcane|Nature|Shadow|Holy) Damage$/.exec(stat)?.[1];
-    if (school && Object.hasOwn(armorTypes,h.cls))
+    if (school && Object.hasOwn(classes,h.cls))
       axes=spellSchools[h.cls]?.includes(school) ? [school] : [];
     // A missing price is safe only when this model can establish no applicable loss.
     // Use its class, resource, weapon and shield projections; do not infer a new weight.
@@ -94,7 +82,8 @@ function actionProfiles(h,r) {
   const t=h.talents.trees, learned=h.talents.learned, profiles=[];
   const add=(label,axes)=>profiles.push({label,axes});
   if (!Object.keys(learned).length) return profiles;
-  if (h.cls==='Hunter' && h.gear.ranged) add('Для дальних атак',['ranged','physicalCrit','hit','weapon']);
+  if (h.cls==='Hunter' && (h.gear.ranged || r.slot==='ranged'))
+    add('Для дальних атак',r.slot==='ranged' ? ['ranged','physicalCrit','hit','weapon'] : ['ranged','physicalCrit','hit']);
   if (r.type==='Wand') add('Для стрельбы жезлом',['weapon','hit','wandCrit']);
   if (h.cls==='Druid' && t['Feral Combat']) add('Для ударов в облике кошки',['cat','physicalCrit','hit']);
   if (['Warrior','Rogue'].includes(h.cls) || t.Enhancement || t.Retribution)
@@ -104,7 +93,7 @@ function actionProfiles(h,r) {
   if (t.Holy || t.Restoration || learned.Meditation)
     add('Для долгого лечения',['healing','mana','mp5','spirit','spellCrit']);
   if (h.gear.offhand?.type==='Shield' && (t.Protection || learned['Shield Specialization']))
-    add('Для защиты со щитом',['hp','armor','defense','block','blockValue','parry','avoidance']);
+    add('Для защиты со щитом',['hp','armor','defense','block','blockValue','parry','dodge','avoidance']);
   // Overlapping roles stay separate. Prefer the role suggested by the current investment.
   const relevance = {
     'Для долгого лечения':Math.max(t.Holy||0,t.Restoration||0,learned.Meditation ? t.Discipline||0 : 0),
@@ -134,7 +123,8 @@ function talentContext(h,r,raw) {
 function missingContext(raw,h,r,p) {
   if (h.cls==='Hunter' && r.slot==='ranged' && raw.DPS>0 && raw.Agility<0 && p.ranged<0 && p.physicalCrit<0)
     return 'Урон самого оружия выше. Потеря Agility снижает силу дальних атак и шанс критического удара.';
-  if (raw.DPS) return 'Нужна доля боя, которую герой проводит за стрельбой.';
+  if (raw.DPS) return r.slot==='ranged' ? 'Выигрыш зависит от того, как часто герой стреляет.' :
+    'Выигрыш зависит от доли ударов этим оружием в ближнем бою.';
   if (raw.Spirit && h.talents.learned.Meditation) return 'Знак зависит от длительности лечения и времени между пулами.';
   if (raw.Spirit) return 'Знак зависит от того, как часто герой останавливается для восстановления.';
   if (raw.Intellect && raw['Spell Power']) return 'Знак зависит от используемых заклинаний и от того, заканчивается ли мана.';
@@ -151,7 +141,7 @@ function compare(h,r,scale) {
     let units = diff;
     if (stat === 'Stamina') units = staminaUnits(h.health, diff) ?? diff;
     if (stat === 'Health') units *= h.health.healthMultiplier;
-    if (stat === 'Hit') units *= 10;
+    if (perPercent[stat]) units *= perPercent[stat];
     const value = units * (scale[key] || 0);
     // Base and bonus armor contribute to the same armor total in this model.
     const metric=stat==='Bonus Armor'?'Armor':stat==='Stamina'?'Health':stat;
@@ -192,7 +182,6 @@ function compare(h,r,scale) {
   if (raw.Parry && p.parry===null) warnings.push('нет исходного шанса парирования');
   if ([old,r].some(item=>item?.stats['Spell Healing'] && item.stats['Spell Damage']===undefined))
     warnings.push('бонус к урону от лечения оценён как треть, точное значение отсутствует');
-  if (raw.Block) warnings.push('неизвестен перевод рейтинга блока в шанс для этого уровня');
   if ((p.hp===null && raw.Stamina) || (p.mana===null && raw.Intellect))
     warnings.push('в оружейной не хватает исходных характеристик для расчёта ресурсов');
   if (!direct && !Object.keys(h.talents.learned).length) warnings.push('в оружейной отсутствуют изученные таланты');
@@ -201,8 +190,13 @@ function compare(h,r,scale) {
   if (differentSchool) warnings.push('нужно знать сопротивление цели школам двух жезлов');
   if (!useful && !(raw.Hit>0 || score>0)) return null;
   const notes=[talentContext(h,r,raw)];
-  if (h.cls==='Hunter' && r.slot==='ranged' && old && old.type!==r.type)
+  if (r.setName) notes.push('Комплект '+r.setName+'. В сравнении учтены характеристики вещи. Новый бонус за несколько частей оценивается отдельно в игре.');
+
+  if (r.slot==='ranged' && old && old.type!==r.type)
     notes.push('Сравнение предполагает сопоставимый навык стрельбы из обоих видов оружия.');
+  const meleeSwap = ['weapon','offhand'].includes(r.slot) && r.stats.DPS > 0 && old?.stats.DPS > 0 &&
+    (r.type !== old.type || (r.inventory === 'Two-Hand') !== (old.inventory === 'Two-Hand'));
+  if (meleeSwap) notes.push('Сравнение предполагает освоенный тип оружия и сопоставимый навык. Учитывайте требования ваших способностей к оружию.');
   const hpCost = p.hp < 0 && Number.isFinite(h.health.maximum) && h.health.maximum > 0 ? -p.hp / h.health.maximum : 0;
   if (hpCost > 0) {
     const percent = hpCost < 0.10 && hpCost >= 0.0995 ? 'менее 10' :
@@ -232,6 +226,9 @@ function compare(h,r,scale) {
     const narrow=gross>0 && score/gross<=0.15;
     kind='marginal';label=narrow?'Малый перевес':'Зависит от боя';
     why=(narrow?'По весам веток выигрыш близок к потерям. ':'Ориентир по весам веток. ')+missingContext(raw,h,r,p);
+  }
+  if (meleeSwap && old.type!=='Fishing Pole' && (score>0 || good) && ['direct','role'].includes(kind)) {
+    kind='marginal'; label='Зависит от боя';
   }
   // A role-specific improvement can still cost a large part of the player's health pool.
   if (hpCost >= 0.10 && (kind === 'role' || kind === 'marginal')) {

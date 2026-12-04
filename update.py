@@ -29,6 +29,30 @@ def read_json(path, default=None):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
 
 
+def update_shield_blocks(heroes, offline):
+    """Use Forever tooltip block amounts. The raw armory shield_block uses different units."""
+    known = read_json(ROOT / 'armory/shield-block.json', {})
+    for hero in heroes:
+        gear = (hero.get('character') or {}).get('gear') or {}
+        for item in gear.values():
+            if not item or (item.get('item_subclass') or {}).get('name') != 'Shield':
+                continue
+            item_id = item.get('id')
+            if type(item_id) is not int:
+                continue
+            key = str(item_id)
+            if key not in known and not offline:
+                try:
+                    raw, _ = download('https://nether.wowhead.com/forever/tooltip/item/' + key + '?locale=0')
+                    tooltip = json.loads(raw)['tooltip']
+                    match = re.search(r'<br\s*/?>(\d+) Block(?:<|$)', tooltip)
+                    known[key] = int(match[1]) if match else None
+                except (OSError, ValueError, KeyError, TypeError):
+                    known[key] = None
+            if known.get(key):
+                item['verifiedShieldBlock'] = known[key]
+
+
 def atomic_write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as f:
@@ -315,6 +339,7 @@ def main():
     failures = [h for h in heroes if h.get('status') != 'ok']
     if not args.offline and failures and not args.allow_partial:
         raise SystemExit('Сбор не завершён: ' + ', '.join(h['name'] for h in failures) + '. Последняя рабочая страница и время обновления сохранены.')
+    update_shield_blocks(heroes, args.offline)
     data = {'roster': config['owners'], 'heroes': heroes,
             'fetchedAt': cached_data.get('fetchedAt') if args.offline else now(),
             'complete': not failures}

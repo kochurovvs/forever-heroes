@@ -151,3 +151,19 @@ test('a hunter with a bow can consider a crafted gun when both weapon DPS values
   delete bow.weapon;
   assert.equal(offers(args).length,0);
 });
+
+test('a warrior can wear crafted leather and the comparison includes the armor he gives up', () => {
+  const args={recipeId:2317,cls:'Warrior',level:40,
+    specs:[{name:'Arms',spentPoints:5,talents:[{name:'Deflection',rank:5}]}]};
+  assert.equal(offers({...args,old:equipped({},40)})[0]?.kind,'direct');
+  assert.equal(offers({...args,old:equipped({Agility:10},200)}).length,0);
+});
+
+test('an equipped crit rating and an equal tooltip percentage cancel before scoring', () => {
+  const hero=require('./character.cjs')({status:'ok',character:{class:{name:'Warrior'},level:30,
+    gear:{chest:equipped({'Critical Strike':14,Hit:10,Block:5,Dodge:12,Parry:15},50)}}});
+  const result=recommend.compare(hero,{slot:'chest',stats:{'Critical Strike':1,Hit:1,Block:1,Dodge:1,Parry:1,Armor:51}},{Armor:1});
+  assert.deepEqual(result.changes,[{stat:'Armor',diff:1}]);
+  const higher=recommend.compare(hero,{slot:'chest',stats:{'Critical Strike':2,Hit:1,Block:1,Dodge:1,Parry:1,Armor:50}},{'Critical Strike':0.6});
+  assert.equal(higher.score,14*0.6);
+});

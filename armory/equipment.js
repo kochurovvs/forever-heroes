@@ -35,7 +35,7 @@ function equippedTooltip(item, slot, source) {
     damageText || speed ? itemTipRow(damageText, speed) : '',
     itemTipLine(valueText(weapon?.dps, n => '(' + n.toFixed(1) + ' damage per second)')),
     itemTipLine(valueText(item.armor, n => n + ' Armor')),
-    itemTipLine(valueText(item.shield_block, n => n + ' Block'))
+    itemTipLine(item.verifiedShieldBlock ? item.verifiedShieldBlock + ' Block' : '')
   ];
   for (const stat of item.stats || []) {
     const name = stat.type?.name || fieldLabels.get(stat.type?.type?.replaceAll('_', ''));

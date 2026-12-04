@@ -42,6 +42,18 @@ class PublicationTests(unittest.TestCase):
                     self.assertNotEqual(data['fetchedAt'], 'old-time')
                     self.assertIn('Test Hero', (root / 'index.html').read_text())
 
+    def test_shield_tooltip_is_used_once_for_unlisted_equipped_shields(self):
+        def shield():
+            return {'id':999999, 'item_subclass':{'name':'Shield'}, 'shield_block':{'value':1367}}
+        heroes = [{'character':{'gear':{'offhand':shield()}}} for _ in range(2)]
+        with patch.object(update, 'download', return_value=(b'{"tooltip":"<br>11 Block<!--ebstats-->"}', 'application/json')) as fetch:
+            update.update_shield_blocks(heroes, False)
+            fetch.assert_called_once()
+        with patch.object(update, 'download') as fetch:
+            update.update_shield_blocks(heroes, True)
+            fetch.assert_not_called()
+        self.assertEqual([hero['character']['gear']['offhand']['verifiedShieldBlock'] for hero in heroes], [11,11])
+
     def test_failure_keeps_html_and_timestamp(self):
         self.run_case(True)
 
