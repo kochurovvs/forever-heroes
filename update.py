@@ -373,7 +373,8 @@ def main():
     template = template.replace('__GROUP_TITLE__', escape(title)).replace('__GROUP_BRAND__', escape(config.get('title', 'SIDE QUEST COMPANY')))
     directory = args.output.parent / 'assets' if args.pages else None
     if '__FAVICON_URL__' in template:
-        favicon = asset_url((ROOT / 'armory' / 'wow-icon.png').read_bytes(), 'png', directory)
+        icon_file = ROOT / 'armory' / config.get('favicon', 'wow-icon.png')
+        favicon = asset_url(icon_file.read_bytes(), 'png', directory)
         template = template.replace('__FAVICON_URL__', favicon)
     if '__ARMORY_ASSETS__' in template:
         if args.offline:
