@@ -17,7 +17,7 @@ import urllib.request
 import urllib.parse
 from pathlib import Path
 
-from armory.assets import dashboard_assets, split_resources
+from armory.assets import asset_url, dashboard_assets, split_resources
 from armory.craft import collect as craft
 from dungeons import quests
 from dungeons.view import add_dungeons, visible_dungeons
@@ -372,6 +372,9 @@ def main():
     title = config.get('title', 'Side Quest Company')
     template = template.replace('__GROUP_TITLE__', escape(title)).replace('__GROUP_BRAND__', escape(config.get('title', 'SIDE QUEST COMPANY')))
     directory = args.output.parent / 'assets' if args.pages else None
+    if '__FAVICON_URL__' in template:
+        favicon = asset_url((ROOT / 'armory' / 'wow-icon.png').read_bytes(), 'png', directory)
+        template = template.replace('__FAVICON_URL__', favicon)
     if '__ARMORY_ASSETS__' in template:
         if args.offline:
             craft_data = cached_craft_help(cached_data, heroes)

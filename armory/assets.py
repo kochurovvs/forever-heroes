@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def asset_url(content, extension, directory):
     if directory is None:
-        mime = {'webp': 'image/webp'}[extension]
+        mime = {'webp': 'image/webp', 'png': 'image/png'}[extension]
         return f'data:{mime};base64,' + base64.b64encode(content).decode('ascii')
     filename = sha256(content).hexdigest()[:20] + '.' + extension
     directory.mkdir(parents=True, exist_ok=True)
