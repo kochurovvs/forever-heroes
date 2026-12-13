@@ -36,7 +36,8 @@
   },
   "additionalDungeonCatalog": "leveling.json",
   "plannedDungeons": [
-    "sfk",
+    "esw",
+    "dalaran",
     "bfd"
   ]
 }
