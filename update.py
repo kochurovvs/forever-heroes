@@ -337,7 +337,11 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         heroes = list(pool.map(lambda pair: collect(pair, config['region'], cached, args.offline), pairs))
     failures = [h for h in heroes if h.get('status') != 'ok']
-    if not args.offline and failures and not args.allow_partial:
+    pending = set(config.get('pendingArmoryProfiles', []))
+    unavailable = {h['name'] for h in failures if h['name'] in pending
+                   and not h.get('character') and h['status'].startswith('HTTP Error 500:')}
+    active = [h for h in heroes if h['name'] not in unavailable]
+    if not args.offline and len(failures) > len(unavailable) and not args.allow_partial:
         raise SystemExit('Сбор не завершён: ' + ', '.join(h['name'] for h in failures) + '. Последняя рабочая страница и время обновления сохранены.')
     update_shield_blocks(heroes, args.offline)
     data = {'roster': config['owners'], 'heroes': heroes,
@@ -362,7 +366,7 @@ def main():
             snapshot = {}
     else:
         try:
-            snapshot = quests.collect(config['region'], heroes, catalog, args.allow_partial,
+            snapshot = quests.collect(config['region'], active, catalog, args.allow_partial,
                                       allow_missing_journals=config.get('allowMissingQuestJournals', False))
         except RuntimeError as error:
             raise SystemExit(str(error)) from None
@@ -380,7 +384,7 @@ def main():
         if args.offline:
             craft_data = cached_craft_help(cached_data, heroes)
         else:
-            craft_data = craft.collect_all(config['region'], heroes)
+            craft_data = craft.collect_all(config['region'], active)
         data.update(craft_data)
         data['craftHelpVersion'] = 1
         craft_icons = {m['r']['icon'] for m in craft_data['craft']}
@@ -388,7 +392,7 @@ def main():
         craft_icons.update(row['r']['icon'] for row in craft_data['utilityHelp'] if row['r'].get('icon'))
         visible, _ = visible_dungeons(heroes, catalog, snapshot)
         loot = subprocess.run(['node', str(ROOT/'dungeons/loot/build.cjs')], check=True, text=True,
-                              input=json.dumps({'heroes': heroes, 'dungeonIds': [d['id'] for d in visible]}),
+                              input=json.dumps({'heroes': active, 'dungeonIds': [d['id'] for d in visible]}),
                               stdout=subprocess.PIPE)
         data['dungeonLoot'] = json.loads(loot.stdout)
         craft_icons.update(item['icon'] for item in data['dungeonLoot']['items'].values())

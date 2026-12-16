@@ -31,5 +31,8 @@
   },
   "plannedDungeons": [],
   "allowMissingQuestJournals": true,
-  "additionalDungeonCatalog": "leveling.json"
+  "additionalDungeonCatalog": "leveling.json",
+  "pendingArmoryProfiles": [
+    "Серена Палка"
+  ]
 }
